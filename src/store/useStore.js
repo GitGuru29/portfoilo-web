@@ -18,7 +18,7 @@ const useStore = create((set) => ({
     hasBooted: false,
     isTerminalOpen: false,
     soundEnabled: true,
-    accentTheme: 'studio', // 'studio' (default white) | 'cyber' | 'cobalt' | 'violet'
+    accentTheme: 'monolith', // 'monolith' (Kubrick Cinema) | 'plasma' | 'aurora' | 'magma' | 'chrome' | 'phosphor' | 'studio' | 'cyber' | 'cobalt' | 'violet'
     isCommandPaletteOpen: false,
     isMeetingModalOpen: false,
     isAdminModalOpen: false,

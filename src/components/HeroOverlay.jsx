@@ -1,590 +1,359 @@
 import React, { useRef, useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
-import { Terminal, ArrowUpRight, Copy, Check, Calendar, Cpu, Shield, Layers } from 'lucide-react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Copy, Check, Calendar, Cpu, Terminal, Layers, Zap, Crosshair, Radio, ChevronDown } from 'lucide-react';
 import useStore, { MOODS } from '../store/useStore';
 import { anchorToSection } from '../utils/scrollToSection';
 import { playClickSound } from '../utils/soundFX';
 
-const S = {
-    paper: 'var(--color-void)',
-    panel: 'var(--color-panel)',
-    ink: 'var(--color-ink)',
-    graphite: 'var(--color-graphite)',
-    line: 'var(--ch-rule)',
-    crimson: 'var(--ch-ink)',
-    mono: 'var(--font-mono)',
-    serif: 'var(--font-display)',
-    blackletter: 'var(--font-blackletter)',
-    body: 'var(--font-inter)',
-};
-
-/* ─── Folio-style countup (circulation indices) ─── */
-function FolioStat({ target, suffix, prefix = '', label, sublabel, started }) {
-    const numRef = useRef(null);
-    useEffect(() => {
-        if (!started || !numRef.current) return;
-        const obj = { val: 0 };
-        const tw = gsap.to(obj, {
-            val: target,
-            duration: 1.8,
-            ease: 'power3.out',
-            onUpdate() {
-                if (numRef.current) {
-                    numRef.current.textContent = prefix + Math.round(obj.val) + suffix;
-                }
-            },
-            onComplete() {
-                if (numRef.current) {
-                    numRef.current.textContent = prefix + target + suffix;
-                }
-            },
-        });
-        return () => tw.kill();
-    }, [started, target, suffix, prefix]);
-
-    return (
-        <div className="flex flex-col gap-1 pr-3 border-r last:border-r-0 border-ink/15">
-            <div
-                ref={numRef}
-                style={{
-                    fontFamily: S.serif,
-                    fontSize: 'clamp(1.45rem, 2.2vw, 2.25rem)',
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    color: S.ink,
-                    fontVariantNumeric: 'tabular-nums',
-                }}
-            >
-                {prefix}0{suffix}
-            </div>
-            <div className="font-mono text-[9px] tracking-[0.2em] uppercase text-ink/80 font-semibold">
-                {label}
-            </div>
-            {sublabel && (
-                <div className="font-mono text-[8px] tracking-[0.14em] uppercase text-graphite">
-                    {sublabel}
-                </div>
-            )}
-        </div>
-    );
-}
-
-const FRONT_PAGE_HIGHLIGHTS = [
-    {
-        idx: '01',
-        id: 'archtitan',
-        title: 'ArchTitan OS',
-        tag: 'Arch Linux · C++20 · Wayland',
-        summary: 'High-performance developer Linux distribution with cgroup v2 slicing & custom daemons.',
-        icon: Terminal,
-    },
-    {
-        idx: '02',
-        id: 'aerolang',
-        title: 'AeroLang Compiler',
-        tag: 'C++20 · LLVM IR Backend',
-        summary: 'Custom compiled language targeting native Android NDK & Linux binaries.',
-        icon: Cpu,
-    },
-    {
-        idx: '03',
-        id: 'bybridge',
-        title: 'Bybridge & TitanShare',
-        tag: 'C++ · WebSockets · RTP · /dev/uinput',
-        summary: 'Low-latency cross-device ecosystem bridging Arch Linux & Android natively.',
-        icon: Layers,
-    },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 const PLATES = [
-    {
-        id: 'plate-1',
-        label: 'PLATE I · PORTRAIT',
-        src: '/assets/profile.png',
-        caption: 'Fig. 1.1 — Siluna Nusal Dangalla, Systems & Android Architect (Colombo Bureau)',
-        pos: '50% 32%',
-    },
-    {
-        id: 'plate-2',
-        label: 'PLATE II · FIELD',
-        src: '/assets/headset-profile-2.jpg',
-        caption: 'Fig. 1.2 — Engineering Workbench: Audio & Low-Latency Kernel Debugging',
-        pos: '50% 35%',
-    },
+    { id: 'p1', label: 'PLATE I · ARCHITECT', src: '/assets/profile.png', pos: '50% 28%' },
+    { id: 'p2', label: 'PLATE II · WORKBENCH', src: '/assets/headset-profile-2.jpg', pos: '50% 35%' },
 ];
 
 export default function HeroOverlay() {
-    const heroRef        = useRef(null);
-    const stageRef       = useRef(null);
-    const topRef         = useRef(null);
-    const folioTopRef    = useRef(null);
-    const folioBottomRef = useRef(null);
-    const leadGridRef    = useRef(null);
-    const chopA          = useRef(null);
-    const chopB          = useRef(null);
-    const bodyRef        = useRef(null);
-    const photoRef       = useRef(null);
+    const heroPinRef      = useRef(null);
+    const sceneRef        = useRef(null);
+    const apertureRef     = useRef(null);
+    const titleTopRef     = useRef(null);
+    const titleBottomRef  = useRef(null);
+    const reticleRef      = useRef(null);
+    const hudTopRef       = useRef(null);
+    const hudBottomRef    = useRef(null);
+    const scrollPromptRef = useRef(null);
+    const svgCircleRef    = useRef(null);
+    const statsRowRef     = useRef(null);
 
     const setMood             = useStore((s) => s.setMood);
-    const toggleTerminal      = useStore((s) => s.toggleTerminal);
     const setMeetingModalOpen = useStore((s) => s.setMeetingModalOpen);
     const soundEnabled        = useStore((s) => s.soundEnabled);
 
-    const [statsStarted, setStatsStarted] = useState(false);
     const [activePlate, setActivePlate]   = useState(0);
-    const [copiedWire, setCopiedWire]     = useState(false);
+    const [copiedEmail, setCopiedEmail]   = useState(false);
+    const [timecode, setTimecode]         = useState('00:00:26:12');
 
-    const today = useMemo(() => {
-        try {
-            return new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(new Date())
-                .toUpperCase() + ', ' + new Date().toDateString().toUpperCase().replace(/^\S+\s+/, '');
-        } catch {
-            return 'SATURDAY, OCTOBER 31, 2026';
-        }
+    // Live film reel timecode simulation
+    useEffect(() => {
+        let frame = 12;
+        let sec = 26;
+        let min = 0;
+        const interval = setInterval(() => {
+            frame = (frame + 1) % 60;
+            if (frame === 0) {
+                sec = (sec + 1) % 60;
+                if (sec === 0) min = (min + 1) % 60;
+            }
+            setTimecode(`00:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}:${String(frame).padStart(2, '0')}`);
+        }, 1000 / 30);
+        return () => clearInterval(interval);
     }, []);
 
-    const handleCopyWire = () => {
+    const handleCopyEmail = () => {
         navigator.clipboard.writeText('sdangalla44@gmail.com');
-        setCopiedWire(true);
+        setCopiedEmail(true);
         playClickSound(soundEnabled);
-        setTimeout(() => setCopiedWire(false), 2200);
+        setTimeout(() => setCopiedEmail(false), 2200);
     };
 
+    // ── KUBRICK PINNED SCROLL ZOOM & APERTURE EXPANSION ──
     useEffect(() => {
         const ctx = gsap.context(() => {
-            const tl = gsap.timeline({ delay: 0.15 });
+            // Initial dramatic entrance timeline
+            const enterTl = gsap.timeline({ delay: 0.15 });
 
-            tl.fromTo(
-                topRef.current,
-                { opacity: 0, y: -24, rotateX: -12 },
-                { opacity: 1, y: 0, rotateX: 0, duration: 0.9, ease: 'power4.out', transformPerspective: 1200 }
+            enterTl.fromTo(
+                hudTopRef.current,
+                { opacity: 0, y: -20 },
+                { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }
             );
 
-            tl.fromTo(
-                folioTopRef.current,
-                { scaleX: 0, opacity: 0, transformOrigin: 'left center' },
-                { scaleX: 1, opacity: 1, duration: 0.75, ease: 'power3.out' },
-                '-=0.65'
+            enterTl.fromTo(
+                [titleTopRef.current, titleBottomRef.current],
+                { yPercent: 110, opacity: 0 },
+                { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.15, ease: 'power4.out' },
+                '-=0.5'
             );
 
-            tl.fromTo(
-                chopA.current,
-                { yPercent: 115, skewY: 4 },
-                { yPercent: 0, skewY: 0, duration: 0.85, ease: 'power4.out' },
-                '-=0.55'
-            );
-
-            tl.fromTo(
-                chopB.current,
-                { yPercent: 115, skewY: 3 },
-                { yPercent: 0, skewY: 0, duration: 0.8, ease: 'power4.out' },
-                '-=0.7'
-            );
-
-            tl.fromTo(
-                photoRef.current,
-                { clipPath: 'inset(0% 0% 100% 0%)', opacity: 1 },
-                { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1, duration: 1.0, ease: 'power3.out' },
-                '-=0.75'
-            );
-
-            tl.fromTo(
-                [bodyRef.current, folioBottomRef.current],
-                { opacity: 0, y: 12 },
-                { opacity: 1, y: 0, duration: 0.75, ease: 'power2.out', stagger: 0.08 },
+            enterTl.fromTo(
+                apertureRef.current,
+                { scale: 0.88, opacity: 0, clipPath: 'inset(18% 18% 18% 18%)' },
+                { scale: 1, opacity: 1, clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.out' },
                 '-=0.8'
             );
 
-            tl.fromTo(
-                leadGridRef.current,
-                { opacity: 0 },
-                { opacity: 1, duration: 0.65, ease: 'power2.out' },
-                '-=0.65'
+            enterTl.fromTo(
+                [hudBottomRef.current, scrollPromptRef.current, statsRowRef.current],
+                { opacity: 0, y: 15 },
+                { opacity: 1, y: 0, duration: 0.8, stagger: 0.1, ease: 'power2.out' },
+                '-=0.6'
             );
 
-            setTimeout(() => setStatsStarted(true), 250);
+            // ── The Pinned Scroll Scrub: Aperture Zoom & Text Split ──
+            const scrubTl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: heroPinRef.current,
+                    start: 'top top',
+                    end: '+=130%',
+                    pin: true,
+                    scrub: 1,
+                    onUpdate: (self) => {
+                        // Morph SVG path stroke-dashoffset on scroll
+                        if (svgCircleRef.current) {
+                            const offset = 1000 * (1 - self.progress);
+                            svgCircleRef.current.style.strokeDashoffset = `${offset}`;
+                        }
+                    },
+                },
+            });
+
+            // 1. Text splits away vertically (Top rises, bottom sinks)
+            scrubTl.to(titleTopRef.current, { yPercent: -140, opacity: 0, ease: 'power1.inOut' }, 0);
+            scrubTl.to(titleBottomRef.current, { yPercent: 140, opacity: 0, ease: 'power1.inOut' }, 0);
+
+            // 2. Central aperture frame zooms into the screen (Kubrick 2001 Stargate zoom)
+            scrubTl.to(apertureRef.current, {
+                scale: 1.9,
+                boxShadow: '0 0 100px rgba(0,245,255,0.4)',
+                ease: 'power1.inOut',
+            }, 0);
+
+            // 3. Compass reticle spins 180 degrees
+            scrubTl.to(reticleRef.current, { rotation: 180, scale: 1.3, opacity: 0.2, ease: 'none' }, 0);
+
+            // 4. HUD elements fade out as camera descends
+            scrubTl.to([hudTopRef.current, hudBottomRef.current, scrollPromptRef.current, statsRowRef.current], {
+                opacity: 0,
+                y: 30,
+                ease: 'power2.in',
+            }, 0.2);
+
             setMood(MOODS.HERO);
-        }, heroRef);
+        }, heroPinRef);
+
         return () => ctx.revert();
     }, [setMood]);
-
-    const revealLine = () => ({
-        display: 'block',
-        overflow: 'hidden',
-        lineHeight: 1.04,
-        padding: '0.03em 0',
-    });
 
     const currentPlate = PLATES[activePlate];
 
     return (
-        <section
-            ref={heroRef}
-            id="home"
-            className="w-full relative z-10"
-            style={{ background: S.paper }}
-        >
-            <div ref={stageRef} className="relative flex flex-col w-full max-w-[84rem] mx-auto">
+        <div ref={heroPinRef} className="w-full h-screen relative bg-[var(--color-void)] overflow-hidden select-none">
+            <div ref={sceneRef} className="w-full h-full relative flex flex-col justify-between p-4 sm:p-6 md:p-8">
 
-                {/* Subtle archival grain */}
-                <div aria-hidden className="absolute inset-0 noise-bg opacity-35 pointer-events-none" />
-
-                {/* ── FOLIO / TOP RUNNING HEADER — double hairline ── */}
+                {/* ── BACKGROUND KUBRICK COMPASS & SVG RETICLE ── */}
                 <div
-                    ref={folioTopRef}
-                    className="flex-none px-4 sm:px-6 md:px-10 pt-[56px] md:pt-[62px] z-20"
-                    style={{
-                        borderTop: '1px solid ' + S.ink,
-                        borderBottom: '1px solid color-mix(in srgb, var(--color-ink) 22%, transparent)',
-                    }}
+                    aria-hidden
+                    className="absolute inset-0 flex items-center justify-center pointer-events-none z-0"
                 >
-                    <div className="flex items-center justify-between gap-3 py-2 font-mono text-[8px] md:text-[9.5px] tracking-[0.24em] uppercase text-ink/75">
-                        <span className="hidden sm:inline font-semibold">VOL. XXIV · ISSUE NO. 024</span>
-                        <span className="truncate font-bold text-ink">THE DAILY DEVELOPER · SYSTEMS ENGINEERING BROADSHEET</span>
-                        <span className="hidden lg:inline text-graphite">FLAGSHIP: ARCHTITAN OS · LINUX 6.12-ZEN · C++20 / WAYLAND</span>
-                        <span className="text-accent font-semibold flex items-center gap-1.5 shrink-0">
-                            <span className="w-1.5 h-1.5 bg-accent inline-block rotate-45 animate-pulse" />
-                            SYSTEM: NOMINAL
+                    {/* Rotating SVG Reticle */}
+                    <div ref={reticleRef} className="w-[500px] sm:w-[650px] md:w-[850px] h-[500px] sm:h-[650px] md:h-[850px] relative opacity-15">
+                        <svg viewBox="0 0 400 400" className="w-full h-full text-[var(--color-accent)]">
+                            <circle
+                                ref={svgCircleRef}
+                                cx="200"
+                                cy="200"
+                                r="180"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="0.8"
+                                strokeDasharray="6 4"
+                                className="svg-draw-path"
+                            />
+                            <circle cx="200" cy="200" r="140" fill="none" stroke="currentColor" strokeWidth="0.5" strokeOpacity="0.4" />
+                            <circle cx="200" cy="200" r="60" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+                            <line x1="20" y1="200" x2="380" y2="200" stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.5" />
+                            <line x1="200" y1="20" x2="200" y2="380" stroke="currentColor" strokeWidth="0.4" strokeOpacity="0.5" />
+                            {/* Degree tick markers */}
+                            <text x="200" y="35" textAnchor="middle" fill="currentColor" fontSize="7" fontFamily="monospace">000°</text>
+                            <text x="365" y="203" textAnchor="middle" fill="currentColor" fontSize="7" fontFamily="monospace">090°</text>
+                            <text x="200" y="375" textAnchor="middle" fill="currentColor" fontSize="7" fontFamily="monospace">180°</text>
+                            <text x="35" y="203" textAnchor="middle" fill="currentColor" fontSize="7" fontFamily="monospace">270°</text>
+                        </svg>
+                    </div>
+                </div>
+
+                {/* Ambient vignette */}
+                <div
+                    aria-hidden
+                    className="absolute inset-0 pointer-events-none z-0"
+                    style={{
+                        background: 'radial-gradient(circle at 50% 50%, transparent 30%, rgba(2,2,4,0.7) 100%)',
+                    }}
+                />
+
+                {/* ── TOP HUD STRIP (Kubrick Camera Telemetry) ── */}
+                <header ref={hudTopRef} className="relative z-20 flex items-center justify-between text-graphite font-mono text-[9px] sm:text-[10px] tracking-[0.25em] uppercase border-b border-[rgba(255,255,255,0.08)] pb-3">
+                    <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1.5 text-rose-500 font-bold">
+                            <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                            REC [●]
                         </span>
+                        <span className="hidden sm:inline opacity-40">|</span>
+                        <span className="text-[var(--color-accent)] font-semibold">{timecode}</span>
                     </div>
-                </div>
 
-                {/* ── MONUMENTAL MASTHEAD ── */}
-                <div ref={topRef} className="flex-none px-4 sm:px-6 md:px-10 pt-4 pb-3 z-10 text-center">
-                    <h1 className="masthead-title select-none whitespace-nowrap" aria-label="The Daily Developer">
-                        The Daily Developer
-                    </h1>
-                    <div className="mx-auto mt-2 mb-2 flex items-center justify-center gap-3">
-                        <span className="inline-block w-16 sm:w-28 md:w-40 border-t border-ink/45" />
-                        <span className="inline-block text-[10px] font-mono tracking-[0.35em] text-accent font-semibold">◆ EST. 2021 ◆</span>
-                        <span className="inline-block w-16 sm:w-28 md:w-40 border-t border-ink/45" />
+                    <div className="hidden md:flex items-center gap-2 text-graphite/70">
+                        <span>FPS: 60.0</span>
+                        <span>·</span>
+                        <span>APERTURE: ƒ/1.4</span>
+                        <span>·</span>
+                        <span>FORMAT: 65MM RAW</span>
                     </div>
-                    <div className="deck-title whitespace-nowrap">
-                        Siluna Nusal Dangalla — Systems &amp; Android Architect
-                    </div>
-                </div>
 
-                {/* ── LEAD STORY + PORTRAIT PLATE ── */}
-                <div className="flex-1 z-10 px-4 sm:px-6 md:px-10 pb-5">
+                    <div className="flex items-center gap-3">
+                        <span className="text-[var(--color-accent)] font-semibold">COLOMBO // 6°55′N 79°51′E</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    </div>
+                </header>
+
+                {/* ── CENTER SCENE: MONUMENTAL SPLIT HEADLINE & APERTURE FRAME ── */}
+                <main className="relative z-10 flex-1 flex flex-col items-center justify-center my-auto">
+
+                    {/* TOP HALF HEADLINE */}
+                    <div className="w-full text-center overflow-hidden z-20 pointer-events-none">
+                        <div ref={titleTopRef} className="will-change-transform">
+                            <div className="font-mono text-[9px] sm:text-[11px] tracking-[0.35em] text-[var(--color-accent)] uppercase font-semibold mb-2">
+                                — PERSONAL OPERATING SYSTEM &amp; SYSTEMS ARCHITECT —
+                            </div>
+                            <h1
+                                className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-none text-[var(--color-ink)]"
+                                style={{ fontFamily: "'Syne', sans-serif" }}
+                            >
+                                SILUNA
+                            </h1>
+                        </div>
+                    </div>
+
+                    {/* CENTRAL APERTURE / MONOLITH VIEWPORT */}
                     <div
-                        ref={leadGridRef}
-                        className="grid grid-cols-12 gap-6 lg:gap-8 pt-4"
-                        style={{ borderTop: '3px double ' + S.ink }}
+                        ref={apertureRef}
+                        className="cinematic-viewfinder relative w-[220px] sm:w-[280px] md:w-[340px] h-[250px] sm:h-[300px] md:h-[360px] my-2 sm:my-3 rounded-2xl overflow-hidden border border-[rgba(255,255,255,0.20)] shadow-[0_0_60px_rgba(0,0,0,0.8)] z-10 will-change-transform group cursor-pointer"
+                        style={{
+                            background: '#07080c',
+                        }}
                     >
+                        {/* Film Specimen Image */}
+                        <img
+                            key={currentPlate.src}
+                            src={currentPlate.src}
+                            alt="Siluna Nusal Dangalla"
+                            fetchPriority="high"
+                            decoding="async"
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            style={{ objectPosition: currentPlate.pos }}
+                        />
 
-                        {/* LEFT / CENTER — Lead Editorial Package */}
-                        <div className="col-span-12 lg:col-span-8 flex flex-col justify-between lg:pr-6 lg:border-r border-ink/20">
+                        {/* Scanline overlay */}
+                        <div
+                            aria-hidden
+                            className="absolute inset-0 pointer-events-none opacity-20"
+                            style={{
+                                backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.5) 2px, rgba(0,0,0,0.5) 4px)',
+                            }}
+                        />
 
-                            <div ref={bodyRef} className="flex flex-col gap-3.5">
-                                {/* Byline & Dateline Strip */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-ink/15">
-                                    <div className="flex items-center gap-2.5 font-serif italic text-xs sm:text-sm text-ink/85">
-                                        <span className="font-semibold not-italic font-mono text-[9px] tracking-[0.22em] uppercase px-2 py-0.5 bg-ink text-panel">
-                                            LEAD DISPATCH
-                                        </span>
-                                        <span>By Siluna Dangalla · Chief Systems Correspondent</span>
-                                    </div>
-                                    <div className="dateline flex items-center gap-3">
-                                        <span>[ {today} ]</span>
-                                        <span className="text-accent font-semibold hidden sm:inline">● OPEN FOR ENGAGEMENT</span>
-                                    </div>
-                                </div>
-
-                                {/* Monumental Headline */}
-                                <div className="pt-0.5">
-                                    <h2 className="headline-chop text-balance">
-                                        <span style={revealLine()}>
-                                            <span ref={chopA} className="will-change-transform block">
-                                                ARCHITECTING DETERMINISTIC
-                                            </span>
-                                        </span>
-                                        <span style={revealLine()}>
-                                            <span ref={chopB} className="will-change-transform block" style={{ color: S.crimson }}>
-                                                LOW-LEVEL SYSTEMS &amp; COMPILERS
-                                            </span>
-                                        </span>
-                                    </h2>
-                                </div>
-
-                                {/* Two-Column Editorial Copy + Pull Quote */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1 text-[13px] leading-[1.65] text-ink/85 font-serif">
-                                    <div className="sm:pr-5 sm:border-r border-ink/15">
-                                        <p className="drop-cap text-justify m-0">
-                                            The Colombo engineering desk reports a systems architect who treats the machine
-                                            at the bare metal — building native Android system daemons, Linux kernel utilities,
-                                            and custom LLVM compiler pipelines engineered for determinism and sub-millisecond
-                                            execution. Every binary is compiled against reality: zero-bloat, measurable, and
-                                            predictable under peak load.
-                                        </p>
-                                    </div>
-                                    <div className="flex flex-col justify-between gap-3">
-                                        <p className="text-justify m-0">
-                                            From hardware-emulated <code className="font-mono text-[11px] px-1 py-0.5 bg-panel-deep border border-ink/15">uinput</code> daemons
-                                            and ELF binary analyzers to SSA compiler passes in C++, the work favors the lowest
-                                            layer that solves the problem cleanly.
-                                        </p>
-                                        <blockquote className="p-3 bg-panel-deep/65 border-l-2 border-accent font-serif italic text-xs text-ink/90 leading-relaxed m-0">
-                                            “Correctness before speed; speed before scale — every daemon, socket, and compiler pass measured against hardware reality.”
-                                        </blockquote>
-                                    </div>
-                                </div>
-
-                                {/* Front-Page Index: 3 Flagship Dispatches */}
-                                <div className="pt-2">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="font-mono text-[9px] tracking-[0.26em] uppercase text-graphite font-semibold">
-                                            INSIDE THIS EDITION — FLAGSHIP MONOGRAPHS
-                                        </span>
-                                        <a
-                                            href="#projects"
-                                            onClick={anchorToSection('projects')}
-                                            className="font-mono text-[9px] tracking-[0.2em] uppercase text-accent hover:underline"
-                                        >
-                                            Full Index (12) →
-                                        </a>
-                                    </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                        {FRONT_PAGE_HIGHLIGHTS.map((item) => {
-                                            const Icon = item.icon;
-                                            return (
-                                                <Link
-                                                    key={item.id}
-                                                    to={`/project/${item.id}`}
-                                                    data-cursor="Read Dossier"
-                                                    className="group p-3 border border-ink/20 bg-panel hover:border-accent hover:bg-panel-deep/50 transition-all flex flex-col justify-between gap-1.5 no-underline"
-                                                >
-                                                    <div className="flex items-center justify-between">
-                                                        <span className="font-mono text-[9px] tracking-[0.2em] text-accent font-bold flex items-center gap-1.5">
-                                                            <Icon size={11} />
-                                                            <span>FOLIO {item.idx}</span>
-                                                        </span>
-                                                        <ArrowUpRight
-                                                            size={12}
-                                                            className="text-graphite group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                                                        />
-                                                    </div>
-                                                    <div className="font-display font-bold text-sm text-ink group-hover:text-accent transition-colors">
-                                                        {item.title}
-                                                    </div>
-                                                    <div className="font-mono text-[8.5px] tracking-[0.14em] uppercase text-graphite">
-                                                        {item.tag}
-                                                    </div>
-                                                    <p className="font-sans text-[11px] text-graphite leading-snug line-clamp-2 m-0">
-                                                        {item.summary}
-                                                    </p>
-                                                </Link>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {/* Circulation & Telemetry Indices + Primary CTAs */}
-                                <div className="pt-3 mt-1 border-t border-ink/20 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1">
-                                        <FolioStat target={12} suffix="+" label="Systems Shipped" sublabel="Production & OSS" started={statsStarted} />
-                                        <FolioStat target={3} suffix="+" label="Years Practice" sublabel="Systems & Android" started={statsStarted} />
-                                        <FolioStat target={495} suffix="+" label="Annual Commits" sublabel="Trailing 12 Months" started={statsStarted} />
-                                        <FolioStat target={1} prefix="<" suffix="ms" label="IPC Latency" sublabel="Zero-Copy Daemons" started={statsStarted} />
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                                        <a
-                                            href="#projects"
-                                            onClick={anchorToSection('projects')}
-                                            className="lux-btn-primary"
-                                        >
-                                            <span>Selected Work</span>
-                                            <span className="lux-btn-chevron">→</span>
-                                        </a>
-                                        <a
-                                            href="/Siluna_Nusal_CV.pdf"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="lux-btn-ghost"
-                                        >
-                                            <span>Dossier CV</span>
-                                            <span className="lux-btn-chevron">↗</span>
-                                        </a>
-                                        <button
-                                            type="button"
-                                            onClick={toggleTerminal}
-                                            className="lux-btn-ghost cursor-pointer"
-                                            title="Open Interactive Linux Shell"
-                                        >
-                                            <Terminal size={13} className="text-accent" />
-                                            <span>Shell</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                        {/* Top-left plate badge */}
+                        <div className="absolute top-3 left-3 px-2 py-0.5 rounded bg-[rgba(0,0,0,0.7)] border border-[rgba(255,255,255,0.15)] font-mono text-[8px] tracking-[0.2em] uppercase text-[var(--color-accent)] backdrop-blur-md">
+                            {currentPlate.label}
                         </div>
 
-                        {/* RIGHT — Archival Portrait Plate + Western Union Telegraph Desk */}
-                        <div className="col-span-12 lg:col-span-4 flex flex-col justify-between gap-4">
-                            <div ref={photoRef} className="flex flex-col gap-3.5 h-full justify-between">
-
-                                {/* Archival Portrait Figure with Plate Switcher */}
-                                <figure className="relative border border-ink bg-panel p-2 m-0 shadow-[4px_4px_0_rgba(0,0,0,0.08)]">
-                                    {/* Top Plate Selector Bar */}
-                                    <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-ink/20">
-                                        <span className="font-mono text-[8.5px] tracking-[0.22em] uppercase text-ink/80 font-bold">
-                                            ARCHIVAL SPECIMEN
-                                        </span>
-                                        <div className="flex items-center gap-1">
-                                            {PLATES.map((p, idx) => (
-                                                <button
-                                                    key={p.id}
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setActivePlate(idx);
-                                                        playClickSound(soundEnabled);
-                                                    }}
-                                                    className={`px-2 py-0.5 font-mono text-[8px] tracking-[0.18em] uppercase border transition-colors cursor-pointer ${
-                                                        activePlate === idx
-                                                            ? 'border-accent bg-accent text-white font-bold'
-                                                            : 'border-ink/20 bg-panel-deep/50 text-graphite hover:text-ink'
-                                                    }`}
-                                                >
-                                                    0{idx + 1}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Image Frame */}
-                                    <div className="relative overflow-hidden border border-ink/35 bg-[#121316] group">
-                                        <img
-                                            key={currentPlate.src}
-                                            src={currentPlate.src}
-                                            alt="Siluna Nusal Dangalla — Independent Systems Engineer"
-                                            fetchPriority="high"
-                                            decoding="async"
-                                            className="halftone-portrait w-full h-[260px] sm:h-[290px] lg:h-[270px] object-cover group-hover:scale-[1.02]"
-                                            style={{ objectPosition: currentPlate.pos }}
-                                        />
-                                        {/* Subtle halftone texture overlay */}
-                                        <div aria-hidden className="absolute inset-0 halftone opacity-15 pointer-events-none mix-blend-overlay" />
-
-                                        {/* Top-left live stamp */}
-                                        <div
-                                            aria-hidden
-                                            className="absolute top-2.5 left-2.5 px-2 py-1 font-mono text-[8px] tracking-[0.26em] uppercase font-bold"
-                                            style={{
-                                                color: 'var(--color-accent)',
-                                                border: '1px solid var(--color-accent)',
-                                                background: 'color-mix(in srgb, var(--color-panel) 94%, transparent)',
-                                            }}
-                                        >
-                                            ● {currentPlate.label}
-                                        </div>
-
-                                        {/* Bottom-right stack tags */}
-                                        <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1">
-                                            {['C++20', 'KOTLIN', 'LLVM'].map((t) => (
-                                                <span
-                                                    key={t}
-                                                    className="px-1.5 py-0.5 font-mono text-[8px] tracking-[0.18em] uppercase bg-ink/85 text-panel border border-panel/20"
-                                                >
-                                                    {t}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <figcaption className="mt-2 px-1 flex items-center justify-between gap-2 text-[11px] italic font-serif text-ink/80">
-                                        <span className="truncate">{currentPlate.caption}</span>
-                                        <span className="font-mono not-italic text-[8.5px] uppercase tracking-widest text-accent shrink-0">
-                                            [1:1 SCALE]
-                                        </span>
-                                    </figcaption>
-                                </figure>
-
-                                {/* Western Union Telegraph Desk */}
-                                <div className="telegram p-3.5" data-stamp="TELEGRAPH">
-                                    <div className="flex items-center justify-between border-b border-ink/15 pb-1.5">
-                                        <span className="dateline text-[8.5px] tracking-[0.26em] uppercase font-bold text-ink">
-                                            WESTERN UNION · DESK 024
-                                        </span>
-                                        <span className="font-mono text-[8px] tracking-[0.2em] text-emerald-600 font-bold uppercase">
-                                            ● ONLINE
-                                        </span>
-                                    </div>
-
-                                    <div className="mt-2.5 space-y-1.5 font-mono text-[9.5px] tracking-[0.1em] uppercase text-ink/85">
-                                        <div className="flex justify-between gap-2">
-                                            <span className="text-graphite">ENGAGEMENT:</span>
-                                            <span className="text-accent font-bold">OPEN FOR ROLES &amp; CONTRACTS ▮</span>
-                                        </div>
-                                        <div className="flex justify-between gap-2">
-                                            <span className="text-graphite">PRIMARY STACK:</span>
-                                            <span className="font-semibold text-right">C++ · KOTLIN · LINUX · LLVM</span>
-                                        </div>
-                                        <div className="flex justify-between gap-2">
-                                            <span className="text-graphite">SPECIALTY:</span>
-                                            <span className="text-right">AOSP · DAEMONS · COMPILERS</span>
-                                        </div>
-                                        <div className="flex justify-between gap-2">
-                                            <span className="text-graphite">DIRECT WIRE:</span>
-                                            <span className="lowercase font-semibold">sdangalla44@gmail.com</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-3 pt-2.5 border-t border-ink/15 flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={handleCopyWire}
-                                            className="flex-1 py-1.5 px-2.5 border border-ink/30 bg-panel-deep/60 hover:border-accent hover:text-accent font-mono text-[8.5px] tracking-[0.2em] uppercase font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                                        >
-                                            {copiedWire ? (
-                                                <>
-                                                    <Check size={11} className="text-emerald-600" />
-                                                    <span className="text-emerald-600">WIRE COPIED</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <Copy size={11} />
-                                                    <span>COPY EMAIL WIRE</span>
-                                                </>
-                                            )}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setMeetingModalOpen(true);
-                                                playClickSound(soundEnabled);
-                                            }}
-                                            className="py-1.5 px-3 bg-accent text-white hover:opacity-90 font-mono text-[8.5px] tracking-[0.2em] uppercase font-bold flex items-center gap-1.5 transition-opacity cursor-pointer"
-                                        >
-                                            <Calendar size={11} />
-                                            <span>SCHEDULE</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
+                        {/* Plate switcher */}
+                        <div className="absolute top-3 right-3 flex items-center gap-1 z-30">
+                            {PLATES.map((p, idx) => (
+                                <button
+                                    key={p.id}
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActivePlate(idx);
+                                        playClickSound(soundEnabled);
+                                    }}
+                                    className={`px-2 py-0.5 rounded font-mono text-[8px] uppercase tracking-wider cursor-pointer transition-all ${
+                                        activePlate === idx
+                                            ? 'bg-[var(--color-accent)] text-[#050508] font-bold shadow-[0_0_8px_var(--color-accent)]'
+                                            : 'bg-black/60 text-graphite hover:text-white border border-white/10'
+                                    }`}
+                                >
+                                    0{idx + 1}
+                                </button>
+                            ))}
                         </div>
 
+                        {/* Bottom stack overlay */}
+                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[9px] font-mono tracking-widest uppercase text-white/80">
+                            <span className="px-2 py-0.5 rounded bg-black/60 border border-white/10">C++20 · KOTLIN · LLVM</span>
+                            <span className="text-[var(--color-accent)] font-bold">1:1 SCALE</span>
+                        </div>
                     </div>
-                </div>
 
-                {/* ── BOTTOM FOLIO RUNNING FOOT ── */}
-                <div
-                    ref={folioBottomRef}
-                    className="flex-none mx-4 sm:mx-6 md:mx-10 mb-4 flex items-center justify-between font-mono text-[8.5px] tracking-[0.26em] uppercase text-graphite"
-                    style={{
-                        borderTop: '1px solid color-mix(in srgb, var(--color-ink) 45%, transparent)',
-                        paddingTop: 8,
-                    }}
-                >
-                    <span>CONTINUED ON FOLIO 01 — SELECTED WORK &amp; MONOGRAPHS ↓</span>
-                    <span className="hidden md:inline text-accent font-semibold">
-                        ● PRESS EDITION: INTERACTIVE · USE [⌘K] FOR COMMAND INDEX
-                    </span>
-                    <span>6°55′N — 79°51′E</span>
-                </div>
+                    {/* BOTTOM HALF HEADLINE */}
+                    <div className="w-full text-center overflow-hidden z-20 pointer-events-none">
+                        <div ref={titleBottomRef} className="will-change-transform">
+                            <h2
+                                className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-none text-[var(--color-accent)]"
+                                style={{
+                                    fontFamily: "'Syne', sans-serif",
+                                    textShadow: '0 0 50px rgba(223,177,91,0.25)',
+                                }}
+                            >
+                                NUSAL
+                            </h2>
+                            <div className="font-mono text-[9px] sm:text-[11px] tracking-[0.28em] text-graphite uppercase font-medium mt-2">
+                                DAEMONS · LLVM IR · KERNEL SUBSYSTEMS · ZERO-LATENCY IPC
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+
+                {/* ── BOTTOM HUD & METRICS STRIP ── */}
+                <footer ref={hudBottomRef} className="relative z-20 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[rgba(255,255,255,0.08)] pt-3 text-xs">
+                    {/* Live stats */}
+                    <div ref={statsRowRef} className="flex items-center gap-6 font-mono text-xs">
+                        <div className="flex flex-col">
+                            <span className="font-extrabold text-[var(--color-ink)] text-base leading-none">12+</span>
+                            <span className="text-[8px] tracking-[0.2em] text-graphite uppercase mt-0.5">Systems Shipped</span>
+                        </div>
+                        <div className="w-px h-6 bg-[rgba(255,255,255,0.1)]" />
+                        <div className="flex flex-col">
+                            <span className="font-extrabold text-[var(--color-accent)] text-base leading-none">&lt; 1ms</span>
+                            <span className="text-[8px] tracking-[0.2em] text-graphite uppercase mt-0.5">IPC Latency</span>
+                        </div>
+                        <div className="w-px h-6 bg-[rgba(255,255,255,0.1)]" />
+                        <div className="flex flex-col">
+                            <span className="font-extrabold text-[var(--color-ink)] text-base leading-none">495+</span>
+                            <span className="text-[8px] tracking-[0.2em] text-graphite uppercase mt-0.5">Commits / Year</span>
+                        </div>
+                    </div>
+
+                    {/* Action CTAs */}
+                    <div className="flex items-center gap-3">
+                        <a
+                            href="#projects"
+                            onClick={anchorToSection('projects')}
+                            className="px-5 py-2.5 rounded-full bg-[var(--color-accent)] text-[#050508] font-mono text-[10px] tracking-[0.2em] uppercase font-bold transition-all shadow-[0_0_20px_rgba(223,177,91,0.3)] hover:scale-105 no-underline"
+                        >
+                            Explore Filmography ↗
+                        </a>
+                        <button
+                            type="button"
+                            onClick={handleCopyEmail}
+                            className="px-4 py-2.5 rounded-full border border-[rgba(255,255,255,0.15)] bg-white/5 hover:border-[var(--color-accent)] text-graphite hover:text-[var(--color-ink)] font-mono text-[10px] tracking-[0.2em] uppercase transition-all cursor-pointer"
+                        >
+                            {copiedEmail ? 'Wire Copied ✓' : 'Direct Wire'}
+                        </button>
+                    </div>
+
+                    {/* Scroll Indicator Prompt */}
+                    <div ref={scrollPromptRef} className="hidden lg:flex items-center gap-2 text-graphite font-mono text-[9px] tracking-[0.25em] uppercase">
+                        <span>Scroll To Descend</span>
+                        <ChevronDown size={12} className="animate-bounce text-[var(--color-accent)]" />
+                    </div>
+                </footer>
 
             </div>
-        </section>
+        </div>
     );
 }

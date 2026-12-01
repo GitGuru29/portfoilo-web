@@ -32,7 +32,6 @@ export default function Footer() {
     // Smooth Scroll Navigation Helper
     const handleNavClick = (e, id) => {
         e.preventDefault();
-
         const targetId = id === 'home' ? 'hero' : id;
         const jump = () => scrollToSection(targetId);
 
@@ -46,100 +45,99 @@ export default function Footer() {
 
     const marqueeSkills = [
         "SYSTEMS ARCHITECTURE",
-        "ANDROID AOSP & KERNEL",
+        "ANDROID AOSP & NDK",
         "AEROLANG COMPILER",
         "LINUX NATIVE TOOLING",
         "AEGIS LAYER SECURITY",
         "BYBRIDGE PLATFORM",
-        "HIGH PERFORMANCE C/C++"
+        "HIGH PERFORMANCE C/C++",
+        "LLVM SSA CODEGEN"
     ];
 
     return (
-        <footer className="w-full relative z-20 bg-void text-ink border-t-2 border-ink overflow-hidden font-sans" style={{ borderTop: '3px double var(--color-ink)' }}>
+        <footer className="w-full relative z-20 bg-[var(--color-void)] text-[var(--color-ink)] border-t border-[rgba(0,245,255,0.12)] overflow-hidden font-sans">
 
-            {/* 1. KINETIC MARQUEE TICKER — ink band */}
-            <div className="w-full bg-ink text-void border-b-2 border-ink py-2.5 overflow-hidden relative">
+            {/* 1. KINETIC MARQUEE TICKER */}
+            <div className="w-full bg-[rgba(0,245,255,0.03)] border-b border-[rgba(0,245,255,0.10)] py-3 overflow-hidden relative">
                 <div className="flex whitespace-nowrap animate-ticker">
                     {[...marqueeSkills, ...marqueeSkills, ...marqueeSkills].map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-4 mx-3">
-                            <span className="text-[10px] md:text-xs tracking-[0.25em] font-mono font-semibold uppercase opacity-90">
+                        <div key={idx} className="flex items-center gap-4 mx-4">
+                            <span className="text-[10px] md:text-xs tracking-[0.25em] font-mono font-semibold uppercase text-graphite opacity-90">
                                 {item}
                             </span>
-                            <Sparkles className="w-3 h-3 text-accent" />
+                            <Sparkles className="w-3 h-3 text-[var(--color-accent)] opacity-60" />
                         </div>
                     ))}
                 </div>
             </div>
 
-            {/* MAIN FOOTER — colophon */}
-            <div className="max-w-7xl mx-auto px-6 md:px-10 py-10 relative z-10">
+            {/* MAIN FOOTER */}
+            <div className="max-w-[88rem] mx-auto px-6 md:px-10 py-12 relative z-10">
 
                 {/* Brand header & status strip */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8"
-                    style={{ borderBottom: '3px double var(--color-ink)' }}>
-                    <div className="space-y-2">
-                        <span className="inline-flex items-center gap-2 px-2 py-1 rounded-none border border-accent text-accent text-[10px] font-mono tracking-widest uppercase">
-                            <span className="w-1.5 h-1.5 bg-accent animate-pulse" />
-                            Open for Core Systems & Android Roles
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[rgba(0,245,255,0.10)]">
+                    <div className="space-y-3">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[rgba(0,245,255,0.25)] bg-[rgba(0,245,255,0.06)] text-[var(--color-accent)] text-[10px] font-mono tracking-widest uppercase font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-pulse" />
+                            Open for Core Systems &amp; Android Architecture
                         </span>
-                        <h2 className="font-blackletter text-4xl md:text-5xl leading-none text-ink">
-                            The Daily Developer
+                        <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-none" style={{ fontFamily: "'Syne', system-ui, sans-serif" }}>
+                            SILUNA<span className="text-[var(--color-accent)]">.SYS</span>
                         </h2>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-graphite">
-                            Independent Systems Engineering · Colombo
+                        <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-graphite">
+                            Siluna Nusal Dangalla · Systems Architect &amp; Compiler Engineer · Colombo
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs font-mono bg-panel/80 border border-ink text-ink px-4 py-2.5 rounded-none">
+                    <div className="flex items-center gap-4 text-xs font-mono bg-[rgba(0,245,255,0.03)] border border-[rgba(0,245,255,0.12)] text-[var(--color-ink)] px-4 py-2.5 rounded-xl">
                         <div className="flex items-center gap-2">
-                            <Globe className="w-3.5 h-3.5 text-accent" />
-                            <span className="uppercase tracking-widest">Last Update:</span>
+                            <Globe className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                            <span className="uppercase tracking-widest text-graphite text-[10px]">TIME:</span>
                             <span className="font-bold tabular-nums">{timeStr || '13:00:00 PM'} SLT</span>
                         </div>
-                        <div className="w-[1px] h-4 bg-ink/40" />
-                        <div className="flex items-center gap-1.5 text-accent">
-                            <span className="w-2 h-2 bg-accent animate-pulse" />
-                            <span className="uppercase tracking-widest">☀ NOMINAL</span>
+                        <div className="w-[1px] h-4 bg-[rgba(0,245,255,0.15)]" />
+                        <div className="flex items-center gap-1.5 text-[var(--color-accent)] font-semibold text-[10px]">
+                            <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] animate-pulse" />
+                            <span className="uppercase tracking-widest">NOMINAL</span>
                         </div>
                     </div>
                 </div>
 
                 {/* 3. FOUR-COLUMN GRID */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-8"
-                    style={{ borderBottom: '3px double var(--color-ink)' }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 py-10 border-b border-[rgba(0,245,255,0.08)]">
 
                     {/* Col 1: System Specs */}
                     <div className="space-y-3">
-                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-accent uppercase flex items-center gap-1.5">
+                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-[var(--color-accent)] uppercase flex items-center gap-1.5">
                             <Cpu className="w-3.5 h-3.5" />
-                            System Focus
+                            Core Disciplines
                         </h3>
-                        <p className="text-xs text-graphite font-serif leading-relaxed">
-                            Low-level C/C++ runtime engines, native Android architecture, kernel tooling, and compiled languages.
+                        <p className="text-xs text-graphite leading-relaxed">
+                            Low-level C/C++ runtime systems, native Android NDK daemons, Linux kernel hardware emulation (/dev/uinput), and LLVM compiler pipelines.
                         </p>
                     </div>
 
                     {/* Col 2: Navigation Links */}
                     <div className="space-y-3">
-                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-accent uppercase">
+                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-[var(--color-accent)] uppercase">
                             Navigation
                         </h3>
-                        <ul className="space-y-1.5 font-mono text-xs">
+                        <ul className="space-y-2 font-mono text-xs">
                             {[
-                                { label: 'Overview', id: 'home' },
-                                { label: 'Skills & Tech', id: 'skills' },
-                                { label: 'Featured Projects', id: 'projects' },
-                                { label: 'Build Log', id: 'timeline' },
-                                { label: 'Active Research', id: 'research' },
-                                { label: 'Contact', id: 'contact' },
+                                { label: 'Home / Hero', id: 'home' },
+                                { label: 'Selected Work', id: 'projects' },
+                                { label: 'Build Chronicle', id: 'timeline' },
+                                { label: 'Architecture Stack', id: 'skills' },
+                                { label: 'Open Source', id: 'github' },
+                                { label: 'Secure Channel', id: 'contact' },
                             ].map(({ label, id }) => (
                                 <li key={id}>
                                     <a
                                         href={`#${id}`}
                                         onClick={(e) => handleNavClick(e, id)}
-                                        className="text-graphite hover:text-accent transition-colors flex items-center gap-1.5"
+                                        className="text-graphite hover:text-[var(--color-accent)] transition-colors flex items-center gap-2"
                                     >
-                                        <span className="w-1.5 h-1.5 border border-ink bg-transparent" />
+                                        <span className="w-1 h-1 rounded-full bg-[var(--color-accent)] opacity-50" />
                                         <span>{label}</span>
                                     </a>
                                 </li>
@@ -149,10 +147,10 @@ export default function Footer() {
 
                     {/* Col 3: Flagship Builds */}
                     <div className="space-y-3">
-                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-accent uppercase">
+                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-[var(--color-accent)] uppercase">
                             Flagship Builds
                         </h3>
-                        <ul className="space-y-1.5 font-mono text-xs">
+                        <ul className="space-y-2 font-mono text-xs">
                             {[
                                 { name: 'ArchTitan OS', href: '#/project/archtitan' },
                                 { name: 'AeroLang Compiler', href: 'https://aero-lang-web.vercel.app/' },
@@ -164,10 +162,10 @@ export default function Footer() {
                                         href={proj.href}
                                         target={proj.href.startsWith('http') ? '_blank' : '_self'}
                                         rel={proj.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                                        className="text-graphite hover:text-accent transition-colors flex items-center justify-between group"
+                                        className="text-graphite hover:text-[var(--color-accent)] transition-colors flex items-center justify-between group"
                                     >
                                         <span>{proj.name}</span>
-                                        <ArrowUpRight className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
+                                        <ArrowUpRight className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
                                     </a>
                                 </li>
                             ))}
@@ -176,8 +174,8 @@ export default function Footer() {
 
                     {/* Col 4: Connect & Dispatch */}
                     <div className="space-y-3">
-                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-accent uppercase">
-                            Dispatch Desk
+                        <h3 className="text-[11px] font-mono tracking-[0.25em] font-bold text-[var(--color-accent)] uppercase">
+                            Direct Channel
                         </h3>
                         <div className="flex flex-col gap-2">
                             {[
@@ -191,14 +189,14 @@ export default function Footer() {
                                     href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className={`flex items-center justify-between px-3 py-1.5 rounded-none border font-mono text-xs transition-colors ${
+                                    className={`flex items-center justify-between px-3 py-2 rounded-lg border font-mono text-xs transition-colors ${
                                         highlight
-                                            ? 'bg-accent/10 border-accent/60 text-accent hover:bg-accent/20'
-                                            : 'bg-panel/60 border-ink/50 text-graphite hover:text-accent'
+                                            ? 'bg-[rgba(0,245,255,0.08)] border-[rgba(0,245,255,0.30)] text-[var(--color-accent)] hover:bg-[rgba(0,245,255,0.16)] font-bold'
+                                            : 'bg-[rgba(0,245,255,0.02)] border-[rgba(0,245,255,0.08)] text-graphite hover:text-[var(--color-ink)] hover:border-[rgba(0,245,255,0.20)]'
                                     }`}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <Icon className="w-3.5 h-3.5 text-accent" />
+                                        <Icon className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                                         <span>{label}</span>
                                     </div>
                                     <ArrowUpRight className="w-3 h-3 opacity-50" />
@@ -207,25 +205,25 @@ export default function Footer() {
 
                             <button
                                 onClick={toggleTerminal}
-                                className="flex items-center justify-between px-3 py-1.5 rounded-none bg-panel/60 border border-ink/50 text-graphite hover:text-accent font-mono text-xs transition-colors"
+                                className="flex items-center justify-between px-3 py-2 rounded-lg bg-[rgba(0,245,255,0.02)] border border-[rgba(0,245,255,0.08)] text-graphite hover:text-[var(--color-ink)] hover:border-[rgba(0,245,255,0.20)] font-mono text-xs transition-colors cursor-pointer"
                             >
                                 <div className="flex items-center gap-2">
-                                    <Terminal className="w-3.5 h-3.5 text-accent" />
-                                    <span>CLI Terminal</span>
+                                    <Terminal className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                                    <span>Interactive Shell</span>
                                 </div>
-                                <span className="text-[9px] font-mono px-1.5 border border-ink/40 text-graphite">`</span>
+                                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[rgba(0,245,255,0.12)] text-graphite">`</span>
                             </button>
 
                             <button
                                 onClick={() => useStore.getState().setAdminModalOpen(true)}
-                                className="flex items-center justify-between px-3 py-1.5 rounded-none bg-panel/60 border border-ink/50 text-graphite hover:text-accent font-mono text-xs transition-colors cursor-pointer"
+                                className="flex items-center justify-between px-3 py-2 rounded-lg bg-[rgba(0,245,255,0.02)] border border-[rgba(0,245,255,0.08)] text-graphite hover:text-[var(--color-ink)] hover:border-[rgba(0,245,255,0.20)] font-mono text-xs transition-colors cursor-pointer"
                                 title="Admin Moderation & Maintenance Control Panel (PIN: 22818)"
                             >
                                 <div className="flex items-center gap-2">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-accent" />
-                                    <span>Admin &amp; Maintenance</span>
+                                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                                    <span>System Control</span>
                                 </div>
-                                <span className="text-[9px] font-mono px-1.5 border border-ink/40 text-graphite">PIN</span>
+                                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-[rgba(0,245,255,0.12)] text-graphite">PIN</span>
                             </button>
                         </div>
                     </div>
@@ -233,10 +231,12 @@ export default function Footer() {
                 </div>
 
                 {/* 4. BOTTOM COPYRIGHT */}
-                <div className="pt-6 flex flex-col items-center gap-2">
-                    <span className="block w-24 border-t-2 border-ink" />
-                    <span className="text-graphite text-xs font-mono text-center">
-                        © {new Date().getFullYear()} Siluna Nusal Dangalla · Set & Printed in Playfair Display & UnifrakturMaguntia
+                <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-graphite">
+                    <span>
+                        © {new Date().getFullYear()} SILUNA NUSAL DANGALLA · ALL SYSTEMS OPERATIONAL
+                    </span>
+                    <span className="text-[10px] tracking-wider uppercase text-[var(--color-accent)]">
+                        COLOMBO, SRI LANKA · UTC+05:30
                     </span>
                 </div>
 

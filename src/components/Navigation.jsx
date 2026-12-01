@@ -3,50 +3,43 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import useStore from '../store/useStore';
 import { EDITION_PRESETS } from '../App';
-import { Terminal, Volume2, VolumeX, Sparkles, Calendar } from 'lucide-react';
+import { Terminal, Volume2, VolumeX, Calendar } from 'lucide-react';
 import { playClickSound } from '../utils/soundFX';
 import { scrollToSection } from '../utils/scrollToSection';
-import BreakingNewsBanner from './BreakingNewsBanner';
 
-// Magnetic link — pulls toward cursor on hover
-function MagneticLink({ href, num, active, children, onClick, external }) {
-    const linkRef = useRef(null);
+// Magnetic nav item — pulls toward cursor, dock-magnify on hover
+function DockItem({ href, num, active, children, onClick, external }) {
+    const ref = useRef(null);
     const raf = useRef(null);
-    const pos = useRef({ x: 0, y: 0 });
 
     const handleMouseMove = useCallback((e) => {
-        const rect = linkRef.current?.getBoundingClientRect();
+        const rect = ref.current?.getBoundingClientRect();
         if (!rect) return;
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const dx = (e.clientX - cx) * 0.22;
-        const dy = (e.clientY - cy) * 0.22;
-        pos.current = { x: dx, y: dy };
+        const dx = (e.clientX - cx) * 0.18;
+        const dy = (e.clientY - cy) * 0.18;
         cancelAnimationFrame(raf.current);
         raf.current = requestAnimationFrame(() => {
-            if (linkRef.current) {
-                linkRef.current.style.transform = `translate(${pos.current.x}px, ${pos.current.y}px)`;
-            }
+            if (ref.current) ref.current.style.transform = `translate(${dx}px,${dy}px)`;
         });
     }, []);
 
     const handleMouseLeave = useCallback(() => {
         cancelAnimationFrame(raf.current);
-        gsap.to(linkRef.current, {
-            x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)',
-        });
+        gsap.to(ref.current, { x: 0, y: 0, duration: 0.5, ease: 'elastic.out(1,0.4)' });
     }, []);
 
     if (external) {
         return (
             <a
-                ref={linkRef}
+                ref={ref}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseMove={handleMouseMove}
                 onMouseLeave={handleMouseLeave}
-                className="text-[11px] font-mono font-semibold text-current opacity-75 hover:opacity-100 transition-all duration-300 uppercase tracking-[0.2em] inline-block"
+                className="text-[11px] font-mono font-semibold text-current opacity-70 hover:opacity-100 transition-all duration-200 uppercase tracking-[0.18em] inline-block"
             >
                 {children}
             </a>
@@ -55,97 +48,102 @@ function MagneticLink({ href, num, active, children, onClick, external }) {
 
     return (
         <a
-            ref={linkRef}
+            ref={ref}
             href={href}
             onClick={onClick}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className={`group text-[11px] font-mono font-semibold uppercase tracking-[0.2em] inline-flex items-center gap-1.5 transition-all duration-300 relative py-1 ${
-                active
-                    ? 'text-accent opacity-100'
-                    : 'text-ink/70 hover:text-ink'
+            className={`group relative text-[11px] font-mono font-semibold uppercase tracking-[0.18em] inline-flex flex-col items-center gap-0.5 transition-all duration-200 py-1 px-0.5 ${
+                active ? 'text-[var(--color-accent)]' : 'text-[var(--color-graphite)] hover:text-[var(--color-ink)]'
             }`}
         >
             {num && (
-                <span className={`text-[9px] font-mono transition-colors ${active ? 'text-accent' : 'text-graphite/60 group-hover:text-accent'}`}>
+                <span className={`text-[7px] font-mono transition-colors ${active ? 'opacity-60' : 'opacity-30 group-hover:opacity-50'}`}>
                     {num}
                 </span>
             )}
             <span>{children}</span>
+            {/* Active glow dot */}
             {active && (
-                <span className="absolute -bottom-0.5 left-0 right-0 h-[2px] bg-accent" />
+                <span
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
+                    style={{ background: 'var(--color-accent)', boxShadow: '0 0 6px var(--color-accent)' }}
+                />
             )}
         </a>
     );
 }
 
-const EDITION_ORDER = ['studio', 'cyber', 'cobalt', 'violet'];
+const EDITION_ORDER = ['monolith', 'plasma', 'aurora', 'magma', 'chrome', 'phosphor', 'studio', 'cyber', 'cobalt', 'violet'];
 
 export default function Navigation() {
     const [scrolled, setScrolled] = useState(false);
+    const [hidden, setHidden] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const [activeNav, setActiveNav] = useState('home');
     const location = useLocation();
     const navigate = useNavigate();
     const navRef = useRef(null);
     const mobileMenuRef = useRef(null);
-    const toggleTerminal = useStore((state) => state.toggleTerminal);
-    const isTerminalOpen = useStore((state) => state.isTerminalOpen);
-    const accentTheme = useStore((state) => state.accentTheme);
-    const soundEnabled = useStore((state) => state.soundEnabled);
-    const setMeetingModalOpen = useStore((state) => state.setMeetingModalOpen);
+    const lastY = useRef(0);
 
-    const activePreset = EDITION_PRESETS[accentTheme] || EDITION_PRESETS.studio;
+    const toggleTerminal = useStore((s) => s.toggleTerminal);
+    const isTerminalOpen = useStore((s) => s.isTerminalOpen);
+    const accentTheme = useStore((s) => s.accentTheme);
+    const soundEnabled = useStore((s) => s.soundEnabled);
+    const setMeetingModalOpen = useStore((s) => s.setMeetingModalOpen);
 
+    const activePreset = EDITION_PRESETS[accentTheme] || EDITION_PRESETS.plasma;
+
+    // Entrance animation
     useEffect(() => {
         gsap.fromTo(navRef.current,
-            { y: -100 },
-            { y: 0, duration: 0.9, ease: 'power3.out' }
+            { y: -80, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1, ease: 'power4.out', delay: 0.1 }
         );
+    }, []);
 
+    // Scroll: active section + hide/show on direction
+    useEffect(() => {
         let ticking = false;
         const handleScroll = () => {
-            if (!ticking) {
-                requestAnimationFrame(() => {
-                    setScrolled(window.scrollY > 40);
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+                const y = window.scrollY;
+                setScrolled(y > 60);
+                // Hide on scroll down past 200, show on scroll up
+                if (y > 200) {
+                    setHidden(y > lastY.current + 4);
+                } else {
+                    setHidden(false);
+                }
+                lastY.current = y;
 
-                    // Active section detection across all chapters
-                    const threshold = window.innerHeight * 0.42;
-                    const sections = ['contact', 'testimonials', 'recognition', 'research', 'github', 'skills', 'timeline', 'projects', 'hero'];
-                    for (const s of sections) {
-                        const el = document.getElementById(s);
-                        if (el) {
-                            const rect = el.getBoundingClientRect();
-                            if (rect.top <= threshold) {
-                                setActiveNav(s === 'hero' ? 'home' : s);
-                                break;
-                            }
-                        }
+                // Active section detection
+                const sections = ['contact', 'testimonials', 'recognition', 'research', 'github', 'skills', 'timeline', 'projects', 'hero'];
+                const threshold = window.innerHeight * 0.42;
+                for (const s of sections) {
+                    const el = document.getElementById(s);
+                    if (el && el.getBoundingClientRect().top <= threshold) {
+                        setActiveNav(s === 'hero' ? 'home' : s);
+                        break;
                     }
-                    ticking = false;
-                });
-                ticking = true;
-            }
+                }
+                ticking = false;
+            });
         };
-
         window.addEventListener('scroll', handleScroll, { passive: true });
-        handleScroll();
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
     // Animate mobile menu
     useEffect(() => {
         if (!mobileMenuRef.current) return;
-        if (menuOpen) {
-            gsap.fromTo(mobileMenuRef.current,
-                { opacity: 0, y: -10 },
-                { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }
-            );
-        } else {
-            gsap.to(mobileMenuRef.current, {
-                opacity: 0, y: -10, duration: 0.2, ease: 'power2.in',
-            });
-        }
+        gsap.fromTo(mobileMenuRef.current,
+            { opacity: 0, y: -12 },
+            { opacity: menuOpen ? 1 : 0, y: menuOpen ? 0 : -12, duration: 0.25, ease: 'power2.out' }
+        );
     }, [menuOpen]);
 
     const handleNavClick = (e, id) => {
@@ -171,10 +169,10 @@ export default function Navigation() {
     };
 
     const navLinks = [
-        { label: 'Front', id: 'home', num: '00' },
+        { label: 'Home', id: 'home', num: '00' },
         { label: 'Work', id: 'projects', num: '01' },
         { label: 'Log', id: 'timeline', num: '02' },
-        { label: 'Specs', id: 'skills', num: '03' },
+        { label: 'Stack', id: 'skills', num: '03' },
         { label: 'GitHub', id: 'github', num: '04' },
         { label: 'R&D', id: 'research', num: '05' },
         { label: 'Voices', id: 'testimonials', num: '07' },
@@ -187,167 +185,212 @@ export default function Navigation() {
                 ref={navRef}
                 className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 will-change-transform ${
                     isTerminalOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-                }`}
+                } ${hidden ? '-translate-y-full' : 'translate-y-0'}`}
             >
-                <BreakingNewsBanner />
                 <nav
                     className={`w-full transition-all duration-300 ${
                         scrolled
-                            ? 'py-2 bg-panel/95 backdrop-blur-md border-b border-ink/25 text-ink shadow-[0_4px_20px_-8px_rgba(0,0,0,0.18)]'
-                            : 'py-2.5 bg-panel/90 backdrop-blur-md border-b border-ink/25 text-ink'
+                            ? 'py-2'
+                            : 'py-3'
                     }`}
+                    style={{
+                        background: scrolled
+                            ? 'rgba(5,5,8,0.88)'
+                            : 'rgba(5,5,8,0.70)',
+                        backdropFilter: 'blur(20px) saturate(180%)',
+                        WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                        borderBottom: scrolled
+                            ? '1px solid rgba(0,245,255,0.10)'
+                            : '1px solid transparent',
+                        boxShadow: scrolled
+                            ? '0 4px 32px rgba(0,0,0,0.5)'
+                            : 'none',
+                    }}
                 >
-                    <div className="max-w-[84rem] mx-auto px-4 md:px-6 flex items-center justify-between gap-4">
+                    <div className="max-w-[88rem] mx-auto px-4 md:px-6 flex items-center justify-between gap-4">
 
-                    {/* Masthead Brand Mark */}
-                    <a
-                        href="#"
-                        onClick={(e) => handleNavClick(e, 'home')}
-                        className="group flex items-center gap-2.5 text-ink no-underline shrink-0"
-                    >
-                        <span className="w-6 h-6 rounded-md bg-accent text-void flex items-center justify-center font-mono font-bold text-xs leading-none shadow-[0_0_12px_-2px_var(--color-accent)] group-hover:scale-105 transition-transform">
-                            S
-                        </span>
-                        <div className="flex flex-col">
-                            <span className="text-[10px] font-mono font-bold tracking-[0.24em] uppercase leading-none text-ink group-hover:text-accent transition-colors">
-                                SILUNA.SYS
-                            </span>
-                            <span className="text-[8px] font-mono tracking-[0.18em] uppercase text-graphite leading-tight mt-0.5 hidden sm:inline">
-                                ARCHITECT · COLOMBO
-                            </span>
-                        </div>
-                    </a>
-
-                    {/* Desktop links */}
-                    <div className="hidden xl:flex items-center gap-6">
-                        {navLinks.map(({ label, id, num }) => (
-                            <MagneticLink
-                                key={id}
-                                href={`#${id}`}
-                                id={id}
-                                num={num}
-                                active={activeNav === id}
-                                onClick={(e) => handleNavClick(e, id)}
-                            >
-                                {label}
-                            </MagneticLink>
-                        ))}
-                    </div>
-
-                    {/* Compact Desktop links for md-lg */}
-                    <div className="hidden md:flex xl:hidden items-center gap-5">
-                        {navLinks.filter((_, i) => [0, 1, 2, 3, 7].includes(i)).map(({ label, id, num }) => (
-                            <MagneticLink
-                                key={id}
-                                href={`#${id}`}
-                                id={id}
-                                num={num}
-                                active={activeNav === id}
-                                onClick={(e) => handleNavClick(e, id)}
-                            >
-                                {label}
-                            </MagneticLink>
-                        ))}
-                    </div>
-
-                    {/* Right actions */}
-                    <div className="flex items-center gap-2 md:gap-2.5 shrink-0">
-                        {/* Modern Theme Switcher */}
-                        <button
-                            onClick={cycleEdition}
-                            title="Switch Theme (Cyber Obsidian · Midnight Blue · Neon Tokyo · Studio Light)"
-                            aria-label="Switch Theme"
-                            data-cursor="Switch Theme"
-                            className="flex items-center gap-2 border border-ink/20 bg-panel-deep/60 hover:border-accent px-3 py-1.5 text-[9px] font-mono tracking-[0.18em] text-ink transition-all rounded-full cursor-pointer shadow-sm"
+                        {/* Brand mark */}
+                        <a
+                            href="#"
+                            onClick={(e) => handleNavClick(e, 'home')}
+                            className="group flex items-center gap-2.5 no-underline shrink-0"
                         >
                             <span
-                                className="w-2 h-2 rounded-full inline-block animate-pulse"
-                                style={{ background: activePreset.accent }}
-                            />
-                            <span className="hidden sm:inline text-graphite">THEME:</span>
-                            <span className="font-bold text-accent">
-                                {activePreset.label}
+                                className="w-7 h-7 flex items-center justify-center font-bold text-xs leading-none transition-all duration-300 group-hover:scale-110"
+                                style={{
+                                    fontFamily: "'Orbitron', monospace",
+                                    background: 'var(--color-accent)',
+                                    color: '#050508',
+                                    boxShadow: '0 0 14px rgba(0,245,255,0.5)',
+                                    borderRadius: '4px',
+                                }}
+                            >
+                                SN
                             </span>
-                        </button>
+                            <div className="flex flex-col leading-none">
+                                <span
+                                    className="text-[11px] font-bold tracking-[0.22em] uppercase transition-colors group-hover:text-[var(--color-accent)]"
+                                    style={{ fontFamily: "'Orbitron', monospace", color: 'var(--color-ink)' }}
+                                >
+                                    SILUNA
+                                </span>
+                                <span className="text-[8px] tracking-[0.16em] uppercase hidden sm:inline" style={{ color: 'var(--color-graphite)', fontFamily: 'monospace' }}>
+                                    ARCHITECT · COLOMBO
+                                </span>
+                            </div>
+                        </a>
 
-                        {/* Cmd + K Command Palette Trigger */}
-                        <button
-                            onClick={() => {
-                                useStore.getState().setCommandPaletteOpen(true);
-                                playClickSound(soundEnabled);
-                            }}
-                            title="Command Palette (Cmd + K)"
-                            aria-label="Open Command Palette"
-                            data-cursor="Command Palette"
-                            className="hidden sm:flex items-center gap-1.5 border border-ink/25 bg-panel-deep/30 hover:border-accent px-2.5 py-1.5 text-[10px] font-mono tracking-widest text-ink/80 hover:text-ink transition-all rounded-none cursor-pointer"
-                        >
-                            <span className="text-accent font-bold">⌘</span>
-                            <span>K</span>
-                        </button>
+                        {/* Desktop nav links — floating dock style */}
+                        <div className="hidden xl:flex items-center gap-7">
+                            {navLinks.map(({ label, id, num }) => (
+                                <DockItem
+                                    key={id}
+                                    href={`#${id}`}
+                                    num={num}
+                                    active={activeNav === id}
+                                    onClick={(e) => handleNavClick(e, id)}
+                                >
+                                    {label}
+                                </DockItem>
+                            ))}
+                        </div>
 
-                        {/* Sound FX Toggle */}
-                        <button
-                            onClick={() => {
-                                const current = useStore.getState().soundEnabled;
-                                useStore.getState().toggleSound();
-                                playClickSound(!current);
-                            }}
-                            title={soundEnabled ? "Mute Sound Effects" : "Enable Sound Effects"}
-                            aria-label="Toggle Sound Effects"
-                            className="p-1.5 border border-ink/25 bg-panel-deep/30 hover:border-accent transition-all rounded-none text-ink cursor-pointer"
-                        >
-                            {soundEnabled ? (
-                                <Volume2 size={13} className="text-accent" />
-                            ) : (
-                                <VolumeX size={13} className="text-graphite/60" />
-                            )}
-                        </button>
+                        {/* Medium screens — condensed links */}
+                        <div className="hidden md:flex xl:hidden items-center gap-5">
+                            {navLinks.filter((_, i) => [0, 1, 2, 3, 7].includes(i)).map(({ label, id, num }) => (
+                                <DockItem
+                                    key={id}
+                                    href={`#${id}`}
+                                    num={num}
+                                    active={activeNav === id}
+                                    onClick={(e) => handleNavClick(e, id)}
+                                >
+                                    {label}
+                                </DockItem>
+                            ))}
+                        </div>
 
-                        {/* Terminal toggle */}
-                        <button
-                            onClick={toggleTerminal}
-                            aria-label="Open terminal"
-                            data-cursor="Launch CLI"
-                            className={`group relative flex items-center gap-2 border px-2.5 py-1.5 transition-all duration-300 rounded-none cursor-pointer ${
-                                isTerminalOpen
-                                    ? 'border-accent bg-accent text-white'
-                                    : 'border-ink/25 bg-ink text-panel hover:bg-accent hover:border-accent hover:text-white'
-                            }`}
-                        >
-                            <Terminal size={12} className="transition-colors" />
-                            <span className="hidden sm:inline text-[9px] font-mono font-bold tracking-[0.2em] uppercase">
-                                Shell
-                            </span>
-                            {isTerminalOpen && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                            )}
-                        </button>
+                        {/* Right actions */}
+                        <div className="flex items-center gap-2 shrink-0">
 
-                        {/* Mobile hamburger */}
-                        <button
-                            onClick={() => setMenuOpen(v => !v)}
-                            aria-label="Toggle menu"
-                            aria-expanded={menuOpen}
-                            className="md:hidden flex flex-col justify-center items-center gap-[5px] w-9 h-9 border border-ink/25 bg-panel-deep/40 hover:border-accent cursor-pointer"
-                        >
-                            <span className={`block w-4 h-[1.5px] bg-ink transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
-                            <span className={`block w-4 h-[1.5px] bg-ink transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
-                            <span className={`block w-4 h-[1.5px] bg-ink transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} />
-                        </button>
+                            {/* Theme cycler */}
+                            <button
+                                onClick={cycleEdition}
+                                title="Cycle Theme"
+                                aria-label="Switch Theme"
+                                className="flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-mono tracking-[0.16em] uppercase transition-all duration-300 cursor-pointer"
+                                style={{
+                                    border: '1px solid rgba(0,245,255,0.14)',
+                                    background: 'rgba(0,245,255,0.04)',
+                                    borderRadius: '100px',
+                                    color: 'var(--color-graphite)',
+                                }}
+                            >
+                                <span
+                                    className="w-2 h-2 rounded-full inline-block animate-pulse"
+                                    style={{ background: activePreset.accent, boxShadow: `0 0 6px ${activePreset.accent}` }}
+                                />
+                                <span className="hidden sm:inline">{activePreset.label}</span>
+                            </button>
+
+                            {/* Sound toggle */}
+                            <button
+                                onClick={() => {
+                                    const current = useStore.getState().soundEnabled;
+                                    useStore.getState().toggleSound();
+                                    playClickSound(!current);
+                                }}
+                                title={soundEnabled ? 'Mute' : 'Unmute'}
+                                aria-label="Toggle Sound"
+                                className="p-2 transition-all duration-200 cursor-pointer"
+                                style={{
+                                    border: '1px solid rgba(0,245,255,0.10)',
+                                    background: 'rgba(0,245,255,0.04)',
+                                    borderRadius: '8px',
+                                    color: soundEnabled ? 'var(--color-accent)' : 'var(--color-graphite)',
+                                }}
+                            >
+                                {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                            </button>
+
+                            {/* Cmd+K palette trigger */}
+                            <button
+                                onClick={() => {
+                                    useStore.getState().setCommandPaletteOpen(true);
+                                    playClickSound(soundEnabled);
+                                }}
+                                title="Command Palette (⌘K)"
+                                aria-label="Open Command Palette"
+                                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-mono tracking-widest transition-all duration-200 cursor-pointer"
+                                style={{
+                                    border: '1px solid rgba(0,245,255,0.10)',
+                                    background: 'rgba(0,245,255,0.04)',
+                                    borderRadius: '8px',
+                                    color: 'var(--color-graphite)',
+                                }}
+                            >
+                                <span style={{ color: 'var(--color-accent)' }}>⌘</span>
+                                <span>K</span>
+                            </button>
+
+                            {/* Terminal toggle */}
+                            <button
+                                onClick={toggleTerminal}
+                                aria-label="Open terminal"
+                                data-cursor="Launch CLI"
+                                className="group relative flex items-center gap-2 px-3 py-1.5 transition-all duration-300 cursor-pointer"
+                                style={{
+                                    border: isTerminalOpen ? '1px solid var(--color-accent)' : '1px solid rgba(0,245,255,0.14)',
+                                    background: isTerminalOpen ? 'var(--color-accent)' : 'rgba(0,245,255,0.06)',
+                                    borderRadius: '8px',
+                                    color: isTerminalOpen ? '#050508' : 'var(--color-ink)',
+                                    boxShadow: isTerminalOpen ? '0 0 16px rgba(0,245,255,0.3)' : 'none',
+                                }}
+                            >
+                                <Terminal size={12} />
+                                <span className="hidden sm:inline text-[9px] font-mono font-bold tracking-[0.2em] uppercase">
+                                    Shell
+                                </span>
+                                {isTerminalOpen && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-green-300 animate-pulse" />
+                                )}
+                            </button>
+
+                            {/* Mobile hamburger */}
+                            <button
+                                onClick={() => setMenuOpen(v => !v)}
+                                aria-label="Toggle menu"
+                                aria-expanded={menuOpen}
+                                className="md:hidden flex flex-col justify-center items-center gap-[5px] w-9 h-9 cursor-pointer"
+                                style={{
+                                    border: '1px solid rgba(0,245,255,0.12)',
+                                    background: 'rgba(0,245,255,0.04)',
+                                    borderRadius: '8px',
+                                }}
+                            >
+                                <span className={`block w-4 h-[1.5px] transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} style={{ background: 'var(--color-ink)' }} />
+                                <span className={`block w-4 h-[1.5px] transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} style={{ background: 'var(--color-ink)' }} />
+                                <span className={`block w-4 h-[1.5px] transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} style={{ background: 'var(--color-ink)' }} />
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </nav>
-        </header>
+                </nav>
+            </header>
 
-            {/* Mobile dropdown */}
+            {/* Mobile menu dropdown */}
             {menuOpen && (
                 <div
                     ref={mobileMenuRef}
-                    className="fixed top-0 left-0 right-0 z-40 pt-16 pb-8 px-6 bg-panel border-b-2 border-ink md:hidden flex flex-col gap-3 shadow-2xl"
+                    className="fixed top-0 left-0 right-0 z-40 pt-16 pb-8 px-5 md:hidden flex flex-col gap-3"
+                    style={{
+                        background: 'rgba(5,5,8,0.97)',
+                        backdropFilter: 'blur(24px)',
+                        borderBottom: '1px solid rgba(0,245,255,0.12)',
+                    }}
                 >
-                    <div className="flex items-center justify-between py-2 border-b border-ink/15 text-[10px] font-mono uppercase tracking-widest text-graphite">
-                        <span>Chapter Index</span>
-                        <span>Issue No. 024</span>
+                    <div className="flex items-center justify-between py-2 border-b text-[9px] font-mono uppercase tracking-widest" style={{ borderColor: 'rgba(0,245,255,0.10)', color: 'var(--color-graphite)' }}>
+                        <span>Navigation</span>
+                        <span style={{ color: 'var(--color-accent)' }}>SILUNA.SYS</span>
                     </div>
                     <div className="grid grid-cols-2 gap-2 pt-1">
                         {navLinks.map(({ label, id, num }) => (
@@ -355,33 +398,47 @@ export default function Navigation() {
                                 key={id}
                                 href={`#${id}`}
                                 onClick={(e) => handleNavClick(e, id)}
-                                className={`px-3 py-2.5 border text-xs font-mono tracking-[0.18em] uppercase transition-colors flex items-center justify-between ${
+                                className={`px-3 py-3 text-xs font-mono tracking-[0.16em] uppercase transition-colors flex items-center justify-between ${
                                     activeNav === id
-                                        ? 'border-accent bg-accent/10 text-accent font-bold'
-                                        : 'border-ink/15 bg-panel-deep/40 text-ink/80 hover:text-ink'
+                                        ? 'font-bold'
+                                        : ''
                                 }`}
+                                style={{
+                                    border: activeNav === id ? '1px solid var(--color-accent)' : '1px solid rgba(0,245,255,0.08)',
+                                    background: activeNav === id ? 'rgba(0,245,255,0.08)' : 'rgba(0,245,255,0.03)',
+                                    borderRadius: '8px',
+                                    color: activeNav === id ? 'var(--color-accent)' : 'var(--color-graphite)',
+                                }}
                             >
-                                <span><span className="text-accent mr-1.5">{num}.</span>{label}</span>
-                                {activeNav === id && <span className="w-1.5 h-1.5 bg-accent rotate-45" />}
+                                <span><span style={{ color: 'var(--color-accent)', marginRight: 6 }}>{num}.</span>{label}</span>
+                                {activeNav === id && <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--color-accent)' }} />}
                             </a>
                         ))}
                     </div>
-                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-ink/15">
+                    <div className="flex items-center gap-3 pt-3" style={{ borderTop: '1px solid rgba(0,245,255,0.08)' }}>
                         <button
-                            onClick={() => {
-                                setMenuOpen(false);
-                                setMeetingModalOpen(true);
+                            onClick={() => { setMenuOpen(false); setMeetingModalOpen(true); }}
+                            className="flex-1 py-2.5 font-mono text-[10px] tracking-[0.2em] uppercase font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                            style={{
+                                background: 'var(--color-accent)',
+                                color: '#050508',
+                                borderRadius: '8px',
+                                boxShadow: '0 0 20px rgba(0,245,255,0.3)',
                             }}
-                            className="flex-1 py-2.5 bg-accent text-white font-mono text-[10px] tracking-[0.2em] uppercase font-bold flex items-center justify-center gap-2"
                         >
                             <Calendar size={12} />
-                            <span>Book Technical Chat</span>
+                            <span>Book a Call</span>
                         </button>
                         <a
                             href="https://github.com/GitGuru29"
                             target="_blank"
                             rel="noreferrer"
-                            className="px-4 py-2.5 border border-ink/25 font-mono text-[10px] tracking-[0.2em] uppercase text-ink hover:border-accent"
+                            className="px-4 py-2.5 font-mono text-[10px] tracking-[0.2em] uppercase"
+                            style={{
+                                border: '1px solid rgba(0,245,255,0.14)',
+                                color: 'var(--color-graphite)',
+                                borderRadius: '8px',
+                            }}
                         >
                             GitHub ↗
                         </a>

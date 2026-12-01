@@ -2,19 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { scrollToSection } from '../utils/scrollToSection';
 
 /**
- * PaperDeck — the folio as a continuous run of broadsheet sheets.
+ * PaperDeck — Monolithic brand deck.
  *
- * Every child is a <PaperPage>. Sheets are stacked vertically in normal
- * document flow and scroll like any web page: no page-turning, no swipe
- * gestures, no wheel interception. Each sheet is at least one viewport
- * tall and grows with its own content, so long chapters simply run on.
- *
- * Navigation inputs:
- *   1. Normal document scroll (Lenis smooth scroll).
- *   2. Folio buttons in the newspaper footer ("Turn to folio XX →").
- *   3. Chapter rail dots (SectionDotsNav), the top nav, the footer links,
- *      the command palette and in-page anchor links — all routed through
- *      scrollToSection.
+ * Each child is a <PaperPage> styled as a high-tech glass slab with neon accents.
  */
 export default function PaperDeck({ children }) {
     const stackRef = useRef(null);
@@ -22,8 +12,6 @@ export default function PaperDeck({ children }) {
         .map((child) => (React.isValidElement(child) ? child.props.id : null))
         .filter(Boolean);
 
-    // Legacy event hook: anything still dispatching `paper-deck:goto`
-    // gets the same smooth scroll.
     useEffect(() => {
         const onGoto = (event) => {
             if (event.detail && event.detail.id) scrollToSection(event.detail.id);
@@ -33,9 +21,9 @@ export default function PaperDeck({ children }) {
     }, []);
 
     return (
-        <main id="folio" className="paper-deck">
-            <div className="paper-deck__viewport">
-                <div ref={stackRef} className="paper-deck__stack">
+        <main id="folio" className="paper-deck relative z-10 w-full overflow-hidden">
+            <div className="paper-deck__viewport w-full">
+                <div ref={stackRef} className="paper-deck__stack flex flex-col gap-12 sm:gap-16 w-full">
                     {React.Children.map(children, (child, idx) => {
                         if (!React.isValidElement(child)) return child;
                         return React.cloneElement(child, {
@@ -54,7 +42,7 @@ export default function PaperDeck({ children }) {
 }
 
 /**
- * PaperPage — one sheet of the newspaper.
+ * PaperPage — monolithic high-tech chapter sheet.
  */
 export function PaperPage({
     id,
@@ -80,13 +68,9 @@ export function PaperPage({
                 id={id}
                 data-paper-page
                 data-chapter={chapter}
-                className={`paper-page paper-page--bare ${className}`}
+                className={`w-full relative ${className}`}
             >
-                <div className="paper-page__grade" aria-hidden="true" />
-                <div className="paper-page__band" aria-hidden="true" />
-                {/* No inner scroll box: the front page scrolls with the
-                    document like every other sheet. */}
-                <div className="paper-page__body paper-page__body--center">
+                <div className="w-full">
                     {children}
                 </div>
             </article>
@@ -101,103 +85,110 @@ export function PaperPage({
             id={id}
             data-paper-page
             data-chapter={chapter}
-            className={`paper-page ${banner ? 'paper-page--banner' : ''} ${className}`}
+            className={`w-full relative px-4 sm:px-6 md:px-10 py-10 md:py-16 ${className}`}
+            style={{
+                borderTop: '1px solid rgba(0, 245, 255, 0.08)',
+                background: 'linear-gradient(180deg, rgba(10, 11, 15, 0.3) 0%, rgba(5, 5, 8, 0.6) 100%)',
+            }}
         >
-            {/* Narrative banner — leads the page above the nameplate */}
-            {banner && (
-                <div className="broadsheet__banner">
-                    <h1 className="broadsheet__banner-head">{banner.headline}</h1>
-                    {banner.deck && <p className="broadsheet__banner-deck">{banner.deck}</p>}
-                </div>
-            )}
+            {/* Header strip */}
+            <header className="relative z-10 mx-auto w-full max-w-[88rem] mb-8 md:mb-12">
+                <div className="flex flex-col gap-4">
+                    {/* Top index row */}
+                    <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'rgba(0, 245, 255, 0.10)' }}>
+                        <div className="flex items-center gap-3">
+                            <span
+                                className="font-mono text-[10px] tracking-[0.24em] uppercase font-bold px-2 py-0.5 rounded"
+                                style={{
+                                    background: 'rgba(0, 245, 255, 0.08)',
+                                    color: 'var(--color-accent)',
+                                    border: '1px solid rgba(0, 245, 255, 0.20)',
+                                }}
+                            >
+                                CHAPTER // {chapter}
+                            </span>
+                            {kicker && (
+                                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-graphite font-semibold hidden sm:inline">
+                                    {kicker}
+                                </span>
+                            )}
+                        </div>
 
-            <div className="paper-page__grade" aria-hidden="true" />
-            <div className="paper-page__band" aria-hidden="true" />
-
-            {watermark && (
-                <span className="paper-page__watermark" aria-hidden="true">
-                    {watermark}
-                </span>
-            )}
-
-            <header className={`paper-page__header ${variant === 'broadsheet' ? 'paper-page__header--strip' : ''}`}>
-                <div className="noise-bg absolute inset-0 opacity-40 pointer-events-none" />
-                {variant === 'broadsheet' ? (
-                    <div className="relative z-10 mx-auto w-full max-w-[78rem]">
-                        <div className="flex items-center gap-3 flex-wrap">
-                            <span className="meta-tag text-accent">[ {chapter} ]</span>
-                            <span className="broadsheet__nameplate">{title}</span>
-                            <span className="h-px flex-1 min-w-[2rem] bg-ink/15" />
-                            {lede && <span className="broadsheet__deck">{lede}</span>}
-                            <span className="stamp">{kicker ? `verified ${kicker}` : 'verified page'}</span>
+                        <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="font-mono text-[9px] tracking-widest uppercase text-graphite">
+                                STATUS // NOMINAL
+                            </span>
                         </div>
                     </div>
-                ) : (
-                <div className="relative z-10 mx-auto w-full max-w-[78rem] px-6 pt-6 pb-5">
-                    <div className="mb-3 flex items-center gap-4">
-                        <span className="meta-tag text-accent">[ {chapter} ]</span>
-                        <span className="h-px w-14 md:w-24 bg-gradient-to-r from-accent to-transparent" />
-                        {kicker && <span className="meta-tag text-cyanx truncate">{kicker}</span>}
-                    </div>
-                    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-                        <h2 className="poster-title text-balance max-w-2xl">{title}</h2>
+
+                    {/* Headline and lede */}
+                    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pt-1">
+                        <div>
+                            <h2
+                                className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight"
+                                style={{
+                                    fontFamily: "'Syne', 'Space Grotesk', system-ui, sans-serif",
+                                    color: 'var(--color-ink)',
+                                }}
+                            >
+                                {title}
+                            </h2>
+                        </div>
                         {lede && (
-                            <p className="max-w-md text-sm md:text-right md:pb-1 font-mono leading-relaxed text-graphite font-light text-pretty">
+                            <p
+                                className="max-w-xl text-xs sm:text-sm font-sans leading-relaxed md:text-right"
+                                style={{ color: 'var(--color-graphite)' }}
+                            >
                                 {lede}
                             </p>
                         )}
                     </div>
-                    <div className="mt-4 flex items-center gap-3">
-                        <span className="h-px flex-1 bg-ink/15" />
-                        <span className="stamp">{kicker ? `verified ${kicker}` : 'verified page'}</span>
-                        <span className="h-px flex-1 bg-ink/15" />
-                    </div>
                 </div>
-                )}
             </header>
 
-            <div className="paper-page__body">
-                <div className="paper-page__content">{children}</div>
+            {/* Content body */}
+            <div className="relative z-10 mx-auto w-full max-w-[88rem]">
+                {children}
             </div>
 
-            <footer className="paper-page__folio">
+            {/* Folio navigation footer */}
+            <footer
+                className="relative z-10 mx-auto w-full max-w-[88rem] mt-12 md:mt-16 pt-4 flex items-center justify-between font-mono text-[9px] tracking-[0.2em] uppercase"
+                style={{
+                    borderTop: '1px solid rgba(0, 245, 255, 0.08)',
+                    color: 'var(--color-graphite)',
+                }}
+            >
                 <div className="flex items-center gap-3">
                     {hasPrev && (
                         <button
                             type="button"
                             onClick={onPrevPage}
-                            className="meta-tag hover:text-accent flex items-center gap-1.5 cursor-pointer font-bold transition-colors"
-                            aria-label={`Go back to folio ${prevFolioNum}`}
+                            className="hover:text-[var(--color-accent)] flex items-center gap-1.5 cursor-pointer font-bold transition-colors"
                         >
-                            <span className="text-accent">←</span> Back to folio {prevFolioNum}
+                            <span style={{ color: 'var(--color-accent)' }}>←</span> CHAPTER {prevFolioNum}
                         </button>
                     )}
-                    <span className="meta-tag hidden sm:inline text-graphite/80">The Daily Developer · Vol. 2026</span>
+                    <span className="hidden sm:inline opacity-60">SILUNA.SYS // PROTOCOL 2026</span>
                 </div>
 
-                <span className="meta-tag text-accent font-semibold">
-                    folio {chapter} — {title}
+                <span style={{ color: 'var(--color-accent)' }} className="font-semibold">
+                    {chapter} · {title}
                 </span>
 
                 <div className="flex items-center gap-3">
-                    <span className="meta-tag hidden sm:inline text-graphite/80">sheet {folioNumber(chapter)}</span>
                     {hasNext && (
                         <button
                             type="button"
                             onClick={onNextPage}
-                            className="meta-tag hover:text-accent flex items-center gap-1.5 cursor-pointer font-bold transition-colors"
-                            aria-label={`Continue to folio ${nextFolioNum}`}
+                            className="hover:text-[var(--color-accent)] flex items-center gap-1.5 cursor-pointer font-bold transition-colors"
                         >
-                            Continue to folio {nextFolioNum} <span className="text-accent">→</span>
+                            CHAPTER {nextFolioNum} <span style={{ color: 'var(--color-accent)' }}>→</span>
                         </button>
                     )}
                 </div>
             </footer>
         </article>
     );
-}
-
-function folioNumber(chapter = '') {
-    const n = parseInt(chapter, 10) + 1;
-    return Number.isNaN(n) ? '—' : String(n).padStart(2, '0');
 }

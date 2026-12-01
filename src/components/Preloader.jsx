@@ -1,87 +1,37 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import useStore from '../store/useStore';
-import { playChimeSound, playTypewriterSound } from '../utils/soundFX';
-
-const LABELS = [
-    'SETTING TYPE',
-    'INKING PLATE',
-    'FEEDING PAPER',
-    'LOCKING FORME',
-    'RUNNING PRESS',
-];
 
 export default function Preloader() {
     const unlockSystem = useStore((state) => state.unlockSystem);
-    const soundEnabled = useStore((state) => state.soundEnabled);
 
     const [isExiting, setIsExiting] = useState(false);
-    const [pct, setPct] = useState(0);
-    const [fill, setFill] = useState(0);
-    const [labelIdx, setLabelIdx] = useState(0);
-    const raf = useRef(null);
-    const start = useRef(null);
-    const DURATION = 1600; // Snappy 1.6s to fill the bar
+    const [phase, setPhase] = useState(0); // 0=mount, 1=name, 2=line, 3=tagline
+    const exitTimerRef = useRef(null);
 
-    // Animate the percentage counter
+    // Phase sequencing
     useEffect(() => {
-        start.current = performance.now();
-        const tick = (now) => {
-            const elapsed = now - start.current;
-            const raw = Math.min(elapsed / DURATION, 1);
-            // Ease out with smooth settling
-            const eased = raw < 1 ? 1 - Math.pow(1 - raw, 3) : 1;
-            const p = Math.round(eased * 100);
-            setPct(p);
-            setLabelIdx(Math.min(Math.floor(raw * LABELS.length), LABELS.length - 1));
-
-            // Bar fill runs to 100%
-            let f;
-            if (raw < 0.94) {
-                f = eased * 100;
-            } else if (raw < 0.995) {
-                f = 94 + ((raw - 0.94) / 0.055) * 6;
-            } else {
-                f = 100;
-            }
-            setFill(f);
-
-            if (raw < 1) raf.current = requestAnimationFrame(tick);
-        };
-        raf.current = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(raf.current);
+        const t1 = setTimeout(() => setPhase(1), 100);
+        const t2 = setTimeout(() => setPhase(2), 800);
+        const t3 = setTimeout(() => setPhase(3), 1100);
+        return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
     }, []);
 
-    // Sounds
-    useEffect(() => {
-        playChimeSound(soundEnabled);
-        ['S', 'I', 'D', 'A', 'N'].forEach((_, i) => {
-            setTimeout(() => playTypewriterSound(soundEnabled), (0.2 + i * 0.08) * 1000);
-        });
-    }, [soundEnabled]);
-
-    // Exit logic
-    const triggerExit = useCallback((delay = 250) => {
+    const triggerExit = useCallback(() => {
         if (isExiting) return;
-        cancelAnimationFrame(raf.current);
-        setPct(100);
-        setFill(100);
         setIsExiting(true);
-        setTimeout(unlockSystem, delay);
+        setTimeout(unlockSystem, 650);
     }, [isExiting, unlockSystem]);
 
     useEffect(() => {
-        const exitTimer = setTimeout(() => triggerExit(300), 2200);
-        const onInteract = (e) => {
-            triggerExit(200);
-        };
+        exitTimerRef.current = setTimeout(triggerExit, 2600);
+        const onInteract = () => triggerExit();
         window.addEventListener('click', onInteract, { once: true });
         window.addEventListener('keydown', onInteract, { once: true });
         window.addEventListener('wheel', onInteract, { once: true });
         window.addEventListener('touchstart', onInteract, { once: true });
-
         return () => {
-            clearTimeout(exitTimer);
+            clearTimeout(exitTimerRef.current);
             window.removeEventListener('click', onInteract);
             window.removeEventListener('keydown', onInteract);
             window.removeEventListener('wheel', onInteract);
@@ -89,176 +39,110 @@ export default function Preloader() {
         };
     }, [triggerExit]);
 
+    const NAME = 'SILUNA';
+
     return (
         <AnimatePresence>
             {!isExiting && (
                 <motion.div
-                    initial={{ scaleY: 1, opacity: 1 }}
-                    exit={{ scaleY: 0, opacity: 0 }}
-                    transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+                    key="preloader"
+                    initial={{ opacity: 1 }}
+                    exit={{ clipPath: 'inset(0% 0% 100% 0%)', opacity: 0 }}
+                    transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
                     className="fixed inset-0 z-[999999] flex flex-col items-center justify-center select-none overflow-hidden"
-                    style={{ background: '#0d0d0d', transformOrigin: 'top center' }}
+                    style={{ background: '#050508' }}
                 >
-
-                    {/* Top hairline — masthead rule */}
-                    <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute top-0 left-0 right-0 h-[2px] bg-white/10"
-                    />
-                    <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
-                        style={{ transformOrigin: 'left center' }}
-                        className="absolute top-[3px] left-0 right-0 h-[1px] bg-white/6"
+                    {/* Ambient radial glow */}
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                            background: 'radial-gradient(ellipse 60% 40% at 50% 50%, rgba(0,245,255,0.07) 0%, transparent 70%)',
+                        }}
                     />
 
-                    {/* Masthead kicker */}
-                    <motion.div
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.4 }}
-                        className="absolute top-6 left-0 right-0 flex items-center justify-center"
-                    >
-                        <span
+                    {/* Subtle grid */}
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                            backgroundImage: 'linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px)',
+                            backgroundSize: '48px 48px',
+                        }}
+                    />
+
+                    {/* Core identity stack */}
+                    <div className="relative flex flex-col items-center gap-6">
+
+                        {/* Name — letter stagger reveal */}
+                        <div
+                            className="flex items-center gap-[0.04em] overflow-hidden py-2"
                             style={{
-                                fontFamily: "'JetBrains Mono', monospace",
-                                fontSize: '9px',
-                                letterSpacing: '0.38em',
-                                textTransform: 'uppercase',
-                                color: 'rgba(255,255,255,0.25)',
+                                fontFamily: "'Orbitron', 'Syne', system-ui, sans-serif",
+                                fontSize: 'clamp(2.8rem, 10vw, 6rem)',
+                                fontWeight: 700,
+                                letterSpacing: '0.18em',
+                                color: '#e8edf8',
                             }}
                         >
-                            The Daily Developer — Press Room
-                        </span>
-                    </motion.div>
-
-                    {/* Main Logotype — SIDAN */}
-                    <div className="relative flex flex-col items-center gap-8">
-                        <div className="relative flex items-center justify-center">
-                            <div
-                                className="flex overflow-hidden py-4"
-                                style={{
-                                    fontFamily: "'UnifrakturMaguntia', 'Playfair Display', serif",
-                                    fontSize: 'clamp(3rem, 10vw, 6.5rem)',
-                                    fontWeight: 400,
-                                    letterSpacing: '0.06em',
-                                    color: '#f0ede4',
-                                }}
-                            >
-                                {'SIDAN'.split('').map((char, index) => (
-                                    <motion.span
-                                        key={index}
-                                        initial={{ y: 90, opacity: 0, skewY: 8 }}
-                                        animate={{ y: 0, opacity: 1, skewY: 0 }}
-                                        transition={{
-                                            y: { duration: 0.7, delay: 0.5 + index * 0.12, ease: [0.16, 1, 0.3, 1] },
-                                            opacity: { duration: 0.4, delay: 0.5 + index * 0.12 },
-                                            skewY: { duration: 0.8, delay: 0.5 + index * 0.12, ease: [0.16, 1, 0.3, 1] },
-                                        }}
-                                        className="inline-block relative"
-                                    >
-                                        {char}
-                                    </motion.span>
-                                ))}
-                            </div>
+                            {NAME.split('').map((char, i) => (
+                                <motion.span
+                                    key={i}
+                                    initial={{ y: 60, opacity: 0 }}
+                                    animate={phase >= 1 ? { y: 0, opacity: 1 } : {}}
+                                    transition={{
+                                        y: { duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
+                                        opacity: { duration: 0.35, delay: i * 0.08 },
+                                    }}
+                                    className="inline-block"
+                                >
+                                    {char}
+                                </motion.span>
+                            ))}
                         </div>
 
-                        {/* Chapter color rule under name */}
+                        {/* Plasma sweep line */}
                         <motion.div
                             initial={{ scaleX: 0, opacity: 0 }}
-                            animate={{ scaleX: 1, opacity: 1 }}
-                            transition={{ duration: 0.9, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                            className="absolute -bottom-3 left-0 right-0 h-[2px]"
+                            animate={phase >= 2 ? { scaleX: 1, opacity: 1 } : {}}
+                            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                             style={{
                                 transformOrigin: 'left center',
-                                background: 'linear-gradient(90deg, #b91c1c 0%, #e03030 40%, #0d0d0d 100%)',
+                                width: 'clamp(240px, 50vw, 480px)',
+                                height: '1px',
+                                background: 'linear-gradient(90deg, transparent 0%, #00f5ff 40%, #00f5ff 60%, transparent 100%)',
+                                boxShadow: '0 0 16px rgba(0,245,255,0.6)',
                             }}
                         />
+
+                        {/* Tagline */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={phase >= 3 ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.5, ease: 'easeOut' }}
+                            style={{
+                                fontFamily: "'JetBrains Mono', monospace",
+                                fontSize: 'clamp(9px, 1.2vw, 11px)',
+                                letterSpacing: '0.32em',
+                                textTransform: 'uppercase',
+                                color: 'rgba(0, 245, 255, 0.65)',
+                            }}
+                        >
+                            Systems Architect · Compiler Builder · Colombo
+                        </motion.div>
                     </div>
 
-                    {/* Progress Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 1.4 }}
-                        className="absolute bottom-20 left-1/2"
-                        style={{ transform: 'translateX(-50%)', width: 'clamp(280px, 40vw, 440px)' }}
+                    {/* Skip pill */}
+                    <motion.button
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 1.4, duration: 0.4 }}
+                        onClick={triggerExit}
+                        className="absolute bottom-10 px-4 py-1.5 border border-white/10 hover:border-cyan-400/40 text-[10px] font-mono tracking-widest uppercase text-white/30 hover:text-white/60 transition-all cursor-pointer"
+                        style={{ background: 'rgba(0,245,255,0.03)' }}
                     >
-                        {/* Label + pct */}
-                        <div className="flex items-center justify-between mb-3">
-                            <span
-                                style={{
-                                    fontFamily: "'JetBrains Mono', monospace",
-                                    fontSize: '9px',
-                                    letterSpacing: '0.26em',
-                                    textTransform: 'uppercase',
-                                    color: 'rgba(255,255,255,0.35)',
-                                }}
-                            >
-                                {LABELS[labelIdx]}…
-                            </span>
-                            <span
-                                style={{
-                                    fontFamily: "'JetBrains Mono', monospace",
-                                    fontSize: '11px',
-                                    letterSpacing: '0.06em',
-                                    color: 'rgba(255,255,255,0.6)',
-                                    fontVariantNumeric: 'tabular-nums',
-                                }}
-                            >
-                                {String(pct).padStart(3, '\u00a0')}%
-                            </span>
-                        </div>
-
-                        {/* Track */}
-                        <div className="relative h-[2px] w-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
-                            {/* Ghost track — trails the fill */}
-                            <div
-                                className="absolute top-0 left-0 h-full transition-none"
-                                style={{
-                                    width: `${Math.max(fill - 4, 0)}%`,
-                                    background: 'rgba(185,28,28,0.2)',
-                                    transition: 'width 0.18s ease-out',
-                                }}
-                            />
-                            {/* Main fill — overshoots to 103.5% then settles */}
-                            <div
-                                className="absolute top-0 left-0 h-full"
-                                style={{
-                                    width: `${fill}%`,
-                                    background: 'linear-gradient(90deg, #b91c1c 0%, #e03030 60%, #f87171 100%)',
-                                    boxShadow: '0 0 8px rgba(185,28,28,0.5)',
-                                    transition: 'width 0.12s ease-out',
-                                }}
-                            />
-                        </div>
-
-                        {/* Double rule below */}
-                        <div className="mt-[3px] h-[1px] w-full" style={{ background: 'rgba(255,255,255,0.04)' }} />
-
-                        {/* Interactive Skip prompt */}
-                        <div className="mt-4 flex items-center justify-center">
-                            <button
-                                onClick={() => triggerExit(100)}
-                                className="px-3 py-1 rounded-none border border-white/20 hover:border-white/50 text-[10px] font-mono tracking-widest uppercase text-white/50 hover:text-white transition-all cursor-pointer bg-white/[0.03] hover:bg-white/[0.08]"
-                            >
-                                Skip [ESC / Click]
-                            </button>
-                        </div>
-                    </motion.div>
-
-                    {/* Bottom rule */}
-                    <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-                        style={{ transformOrigin: 'right center' }}
-                        className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10"
-                    />
+                        Skip →
+                    </motion.button>
                 </motion.div>
             )}
         </AnimatePresence>

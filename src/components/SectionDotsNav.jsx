@@ -3,16 +3,16 @@ import { createPortal } from 'react-dom';
 import { scrollToSection } from '../utils/scrollToSection';
 
 const CHAPTERS = [
-    { id: 'hero', num: '00', label: 'Home', hue: 350, sat: '82%', lum: '40%' },
-    { id: 'projects', num: '01', label: 'Projects', hue: 18, sat: '92%', lum: '44%' },
-    { id: 'timeline', num: '02', label: 'Experience', hue: 264, sat: '72%', lum: '46%' },
-    { id: 'skills', num: '03', label: 'Skills', hue: 172, sat: '80%', lum: '30%' },
-    { id: 'github', num: '04', label: 'GitHub', hue: 216, sat: '90%', lum: '42%' },
-    { id: 'research', num: '05', label: 'Research', hue: 285, sat: '76%', lum: '44%' },
-    { id: 'recognition', num: '06', label: 'Credentials', hue: 40, sat: '90%', lum: '38%' },
-    { id: 'testimonials', num: '07', label: 'Testimonials', hue: 335, sat: '80%', lum: '44%' },
-    { id: 'contact', num: '08', label: 'Contact', hue: 148, sat: '72%', lum: '32%' },
-    { id: 'colophon', num: '09', label: 'Colophon', hue: 205, sat: '25%', lum: '34%' },
+    { id: 'hero', num: '00', label: 'Identity', hue: 190, sat: '95%', lum: '50%' },
+    { id: 'projects', num: '01', label: 'Systems', hue: 190, sat: '95%', lum: '50%' },
+    { id: 'timeline', num: '02', label: 'Build Log', hue: 210, sat: '95%', lum: '55%' },
+    { id: 'skills', num: '03', label: 'Stack Matrix', hue: 275, sat: '85%', lum: '60%' },
+    { id: 'github', num: '04', label: 'GitHub Skyline', hue: 160, sat: '90%', lum: '45%' },
+    { id: 'research', num: '05', label: 'Active R&D', hue: 275, sat: '85%', lum: '60%' },
+    { id: 'recognition', num: '06', label: 'Honors', hue: 45, sat: '95%', lum: '50%' },
+    { id: 'testimonials', num: '07', label: 'Voices', hue: 325, sat: '85%', lum: '55%' },
+    { id: 'contact', num: '08', label: 'Secure Channel', hue: 190, sat: '95%', lum: '50%' },
+    { id: 'colophon', num: '09', label: 'Architecture', hue: 210, sat: '60%', lum: '45%' },
 ];
 
 export default function SectionDotsNav() {
