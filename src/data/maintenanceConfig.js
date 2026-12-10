@@ -12,22 +12,23 @@
  */
 
 export const MAINTENANCE_CONFIG = {
-    // Default switch: set to true when publishing or undergoing maintenance
+    // Fallback default if remote GitHub controller hasn't been created or is unreachable.
+    // Authoritative worldwide ON/OFF state is stored in the `site-maintenance` GitHub Issue.
     enabled: false,
 
     // Header badge
-    badge: 'BREAKING NEWS // LIVE DISPATCH',
+    badge: 'SYSTEM NOTICE // MAINTENANCE',
 
     // Main alert headline
-    headline: 'SYSTEM UNDER ACTIVE MAINTENANCE & REVISION',
+    headline: 'ACTIVE SITE REVISION IN PROGRESS',
 
     // Full bulletin message
-    message: 'Routine systems engineering updates and deployment in progress. All articles, project dossiers, repositories, and monographs remain fully accessible.',
+    message: 'Upgrades and visual refinements are currently underway — all project dossiers and links remain fully accessible.',
 
     // Operational telemetry status note
-    statusNote: 'ACCESS: UNRESTRICTED · BROWSING NOMINAL',
+    statusNote: 'ACCESS: OPEN · NOMINAL',
 
-    // Whether visitors can temporarily dismiss the banner for their browser session
+    // Whether visitors can quit/dismiss the banner for their browser session
     allowDismiss: true,
 };
 

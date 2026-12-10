@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Chrome } from '../motionlab/primitives';
+import MaintenanceControlModal from '../motionlab/MaintenanceControlModal';
 import {
     Contact,
     Credentials,
@@ -21,6 +22,10 @@ import {
  */
 export default function Home() {
     const [activeChapter, setActiveChapter] = useState('top');
+    const [adminOpen, setAdminOpen] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return window.location.search.includes('admin=1') || window.location.hash.includes('admin');
+    });
 
     useEffect(() => {
         const sections = document.querySelectorAll('[data-chapter]');
@@ -33,6 +38,22 @@ export default function Home() {
         );
         sections.forEach((section) => observer.observe(section));
         return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const openAdmin = () => setAdminOpen(true);
+        const onKey = (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+                e.preventDefault();
+                setAdminOpen((v) => !v);
+            }
+        };
+        window.addEventListener('siluna:open-maintenance-admin', openAdmin);
+        window.addEventListener('keydown', onKey);
+        return () => {
+            window.removeEventListener('siluna:open-maintenance-admin', openAdmin);
+            window.removeEventListener('keydown', onKey);
+        };
     }, []);
 
     return (
@@ -54,6 +75,8 @@ export default function Home() {
             </main>
 
             <Footer />
+
+            <MaintenanceControlModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
         </>
     );
 }

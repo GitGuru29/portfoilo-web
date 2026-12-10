@@ -258,7 +258,6 @@ export const SOCIALS = [
     ['GitHub', IDENTITY.github],
     ['LinkedIn', IDENTITY.linkedin],
     ['X / Twitter', IDENTITY.x],
-    ['Résumé CV', IDENTITY.cv],
 ];
 
 export const CHAPTERS = [

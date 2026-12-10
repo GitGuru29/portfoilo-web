@@ -1,11 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+    AnimatePresence,
     motion,
     useMotionValueEvent,
     useScroll,
     useSpring,
 } from 'framer-motion';
 import { CHAPTERS } from './data';
+import {
+    MAINTENANCE_CONFIG,
+    MAINTENANCE_EVENT_NAME,
+} from '../data/maintenanceConfig';
+import { fetchGlobalMaintenanceState } from '../services/githubMaintenanceService';
 
 export const EASE = [0.16, 1, 0.3, 1];
 
@@ -59,6 +65,135 @@ export function MaskedLine({ children, className = '', delay = 0, direction = 'l
 }
 
 /* ─────────────────────────────────────────────────────────────
+   MAINTENANCE BANNER — worldwide live status that visitors can quit
+   ───────────────────────────────────────────────────────────── */
+const DISMISS_KEY = 'siluna_maintenance_banner_dismissed_ver';
+
+export function MaintenanceBanner() {
+    const barRef = useRef(null);
+    const [bannerState, setBannerState] = useState({
+        active: Boolean(MAINTENANCE_CONFIG.enabled),
+        badge: MAINTENANCE_CONFIG.badge,
+        headline: MAINTENANCE_CONFIG.headline,
+        message: MAINTENANCE_CONFIG.message,
+        updatedAt: 'init',
+    });
+    const [dismissedVer, setDismissedVer] = useState(() => {
+        if (typeof window === 'undefined') return '';
+        try {
+            return sessionStorage.getItem(DISMISS_KEY) || '';
+        } catch {
+            return '';
+        }
+    });
+
+    const isDismissedForCurrentRun =
+        Boolean(dismissedVer) && dismissedVer === String(bannerState.updatedAt || 'static');
+    const visible = bannerState.active && !isDismissedForCurrentRun;
+
+    useEffect(() => {
+        let alive = true;
+
+        const pullRemote = async () => {
+            const remote = await fetchGlobalMaintenanceState();
+            if (!alive || !remote) return;
+            setBannerState(remote);
+        };
+
+        pullRemote();
+
+        const onLocalEvent = (e) => {
+            if (e.detail && typeof e.detail.active === 'boolean') {
+                setBannerState((prev) => ({ ...prev, ...e.detail }));
+                if (e.detail.active) {
+                    setDismissedVer('');
+                    try { sessionStorage.removeItem(DISMISS_KEY); } catch {}
+                }
+            } else {
+                pullRemote();
+            }
+        };
+
+        const onVisibility = () => {
+            if (document.visibilityState === 'visible') pullRemote();
+        };
+
+        window.addEventListener(MAINTENANCE_EVENT_NAME, onLocalEvent);
+        document.addEventListener('visibilitychange', onVisibility);
+        const timer = setInterval(pullRemote, 45000);
+
+        return () => {
+            alive = false;
+            window.removeEventListener(MAINTENANCE_EVENT_NAME, onLocalEvent);
+            document.removeEventListener('visibilitychange', onVisibility);
+            clearInterval(timer);
+        };
+    }, []);
+
+    useEffect(() => {
+        const updateOffset = () => {
+            const h = visible && barRef.current ? barRef.current.offsetHeight : 0;
+            document.documentElement.style.setProperty('--ml-banner-h', `${h}px`);
+        };
+        updateOffset();
+        window.addEventListener('resize', updateOffset);
+        return () => {
+            window.removeEventListener('resize', updateOffset);
+            document.documentElement.style.setProperty('--ml-banner-h', '0px');
+        };
+    }, [visible, bannerState.headline, bannerState.message]);
+
+    const handleQuit = () => {
+        const ver = String(bannerState.updatedAt || 'static');
+        setDismissedVer(ver);
+        try { sessionStorage.setItem(DISMISS_KEY, ver); } catch {}
+    };
+
+    return (
+        <AnimatePresence>
+            {visible && (
+                <motion.div
+                    ref={barRef}
+                    role="status"
+                    aria-live="polite"
+                    className="ml-banner"
+                    initial={{ y: -44, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -44, opacity: 0 }}
+                    transition={{ duration: 0.35, ease: EASE }}
+                >
+                    <div className="ml-banner__inner">
+                        <div className="ml-banner__left">
+                            <span className="ml-banner__dot" aria-hidden="true" />
+                            <span className="ml-banner__badge ml-mono">
+                                {bannerState.badge || MAINTENANCE_CONFIG.badge}
+                            </span>
+                            <p className="ml-banner__msg">
+                                <strong>{bannerState.headline || MAINTENANCE_CONFIG.headline}:</strong>{' '}
+                                <span>{bannerState.message || MAINTENANCE_CONFIG.message}</span>
+                            </p>
+                        </div>
+
+                        {MAINTENANCE_CONFIG.allowDismiss && (
+                            <button
+                                type="button"
+                                onClick={handleQuit}
+                                className="ml-banner__quit ml-mono"
+                                aria-label="Dismiss maintenance banner"
+                                data-cursor
+                            >
+                                <span>QUIT</span>
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        )}
+                    </div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+}
+
+/* ─────────────────────────────────────────────────────────────
    CHROME — slim progress, quiet header, chapter rail
    ───────────────────────────────────────────────────────────── */
 export function Chrome({ activeChapter }) {
@@ -87,6 +222,8 @@ export function Chrome({ activeChapter }) {
 
     return (
         <>
+            <MaintenanceBanner />
+
             <div className="ml-progress" aria-hidden="true">
                 <motion.div className="ml-progress__fill" style={{ scaleX }} />
             </div>
