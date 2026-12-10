@@ -14,7 +14,7 @@ export const IDENTITY = {
     github: 'https://github.com/GitGuru29',
     linkedin: 'https://www.linkedin.com/in/siluna-dangalla-0744a02b1/',
     x: 'https://x.com/siluna36074',
-    cv: '/Siluna-Dangalla-CV.pdf',
+    cv: '/cv.pdf',
     status: 'Open to roles & freelance work',
 };
 
