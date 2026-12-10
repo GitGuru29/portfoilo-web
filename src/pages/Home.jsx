@@ -11,6 +11,7 @@ import {
     Profile,
     ProjectIndex,
     Research,
+    Resume,
     Timeline,
 } from '../motionlab/sections';
 
@@ -48,6 +49,7 @@ export default function Home() {
                 <Timeline />
                 <Research />
                 <Credentials />
+                <Resume />
                 <Contact />
             </main>
 

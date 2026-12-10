@@ -117,6 +117,9 @@ export function Hero() {
                         <button className="ml-btn ml-btn--ghost" onClick={() => goTo('about')} data-cursor>
                             <span>ABOUT ME</span>
                         </button>
+                        <a className="ml-btn ml-btn--ghost" href={IDENTITY.cv} download data-cursor>
+                            <span>DOWNLOAD CV</span><span aria-hidden="true">↓</span>
+                        </a>
                     </motion.div>
 
                     <motion.div
@@ -1087,7 +1090,30 @@ export function Credentials() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   09 — CONTACT
+   09 — RESUME / CV
+   ───────────────────────────────────────────────────────────── */
+export function Resume() {
+    return (
+        <section id="resume" className="ml-badges ml-resume" data-chapter="contact">
+            <div className="ml-badges__head">
+                <span className="ml-eyebrow">08 / RESUME</span>
+                <h2 className="ml-display">My CV, <em>one page.</em></h2>
+                <p style={{ marginTop: '1rem', maxWidth: '36rem', color: 'var(--ml-muted, #a7a29a)', lineHeight: 1.7 }}>
+                    A quick summary of my education, projects, and the tools I use most.
+                </p>
+            </div>
+            <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <a className="ml-btn" href={IDENTITY.cv} download data-cursor>
+                    <span>DOWNLOAD CV (PDF)</span><span aria-hidden="true">↓</span>
+                </a>
+                <span className="ml-mono" style={{ opacity: 0.7, fontSize: '0.78rem' }}>SILUNA_NUSAL_CV.PDF</span>
+            </div>
+        </section>
+    );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   10 — CONTACT
    ───────────────────────────────────────────────────────────── */
 export function Contact() {
     return (
@@ -1143,7 +1169,10 @@ export function Contact() {
                     <span className="ml-mono ml-contact__label">DETAILS</span>
                     <p>{IDENTITY.location}</p>
                     <p className="ml-mono">{IDENTITY.status}</p>
-                    <button className="ml-btn ml-contact__cta" onClick={() => goTo('top')} data-cursor>
+                    <a className="ml-btn ml-contact__cta" href={IDENTITY.cv} download data-cursor>
+                        <span>DOWNLOAD CV</span><span aria-hidden="true">↓</span>
+                    </a>
+                    <button className="ml-btn ml-btn--ghost ml-contact__cta" onClick={() => goTo('top')} data-cursor>
                         <span>BACK TO THE TOP</span><span aria-hidden="true">↑</span>
                     </button>
                 </div>
