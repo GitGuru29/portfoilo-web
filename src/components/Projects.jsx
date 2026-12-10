@@ -5,14 +5,14 @@ import { ExternalLink, Github } from 'lucide-react';
 const projects = [
     {
         title: 'AeroLang Compiler',
-        description: 'A custom programming language and compiler built from scratch, targeting Android development with seamless JNI bridge integration.',
+        description: 'A small programming language and compiler built from scratch, with early Android/JNI integration experiments.',
         tech: ['Java', 'C++', 'JNI', 'Android Base'],
         link: '#',
         github: '#'
     },
     {
         title: 'InkFlow Platform',
-        description: 'Production-ready content platform featuring robust authentication, rich text editing, and an optimized PostgreSQL database layer.',
+        description: 'A content platform with authentication, rich text editing, and a PostgreSQL-backed data layer.',
         tech: ['Next.js', 'Prisma', 'Auth.js', 'Tailwind'],
         link: '#',
         github: '#'

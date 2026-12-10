@@ -309,7 +309,7 @@ void start_daemon() {
             meta: { perms: '-rw-r--r--', owner: 'siluna', size: 1024, date: 'May 31 12:00' },
             content: `Hello, I'm Siluna Nusal Dangalla.
 
-I engineer low-level systems, native Android tooling, and robust developer infrastructure from the ground up.
+I build low-level systems, Android tools, and developer infrastructure.
 
 Skills:
 - C/C++ (Systems Programming)

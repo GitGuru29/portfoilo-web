@@ -1,10 +1,12 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
     motion,
     AnimatePresence,
+    useMotionValue,
     useMotionValueEvent,
     useReducedMotion,
     useScroll,
+    useSpring,
     useTransform,
 } from 'framer-motion';
 import {
@@ -75,7 +77,7 @@ export function Hero() {
 
                 <Reveal className="ml-hero__statement">
                     <span className="ml-mono">WHAT I DO</span>
-                    <p>Systems that <em>hold under load.</em></p>
+                    <p>Software close to the <em>hardware.</em></p>
                 </Reveal>
 
                 <div className="ml-hero__foot">
@@ -85,8 +87,8 @@ export function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.75, delay: 0.34, ease: EASE }}
                     >
-                        Twelve systems shipped. Zero abstractions trusted. I design compilers, kernel daemons and
-                        native Android internals that behave the same at 3am as they do in a demo.
+                        I’m Siluna, a software engineering student from Sri Lanka. I build Linux tools,
+                        Android apps, and small systems projects—mostly to learn how things work under the hood.
                     </motion.p>
 
                     <motion.div
@@ -95,11 +97,11 @@ export function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.75, delay: 0.44, ease: EASE }}
                     >
-                        <span className="ml-mono">SELECTED SIGNALS</span>
+                        <span className="ml-mono">A FEW PROJECTS</span>
                         <ul>
                             <li><span className="ml-mono">01</span><strong>ArchTitan OS</strong><em>Linux · C++20</em></li>
                             <li><span className="ml-mono">02</span><strong>AeroLang</strong><em>Compiler · LLVM</em></li>
-                            <li><span className="ml-mono">03</span><strong>AegisLayer</strong><em>On-device ML</em></li>
+                            <li><span className="ml-mono">03</span><strong>AegisLayer</strong><em>Android · Kotlin</em></li>
                         </ul>
                     </motion.div>
 
@@ -110,10 +112,10 @@ export function Hero() {
                         transition={{ duration: 0.75, delay: 0.54, ease: EASE }}
                     >
                         <button className="ml-btn" onClick={() => goTo('work')} data-cursor>
-                            <span>EXPLORE THE WORK</span><span aria-hidden="true">↓</span>
+                            <span>SEE MY WORK</span><span aria-hidden="true">↓</span>
                         </button>
                         <button className="ml-btn ml-btn--ghost" onClick={() => goTo('about')} data-cursor>
-                            <span>READ THE PROFILE</span>
+                            <span>ABOUT ME</span>
                         </button>
                     </motion.div>
 
@@ -123,10 +125,10 @@ export function Hero() {
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.9, delay: 0.66, ease: EASE }}
                     >
-                        <span>12+ SHIPPED SYSTEMS</span>
-                        <span>3K+ ANNUAL COMMITS</span>
-                        <span>&lt; 1MS IPC LATENCY</span>
-                        <span className="is-open">● OPEN FOR ROLES &amp; CONTRACTS</span>
+                        <span>12+ PROJECTS</span>
+                        <span>3+ YEARS BUILDING</span>
+                        <span>C++ · KOTLIN · LINUX</span>
+                        <span className="is-open">● OPEN TO ROLES &amp; CONTRACTS</span>
                     </motion.div>
                 </div>
             </div>
@@ -156,7 +158,7 @@ export function Profile() {
                 </h2>
                 <div className="ml-premise__rule" />
                 <p className="ml-premise__note ml-mono">
-                    C/C++ · KOTLIN · LINUX · LLVM<br />COLOMBO, SRI LANKA · UTC+05:30
+                    C/C++ · KOTLIN · LINUX · LLVM<br />BASED IN COLOMBO, SRI LANKA
                 </p>
             </div>
             <div className="ml-premise__flow" ref={flowRef}>
@@ -179,7 +181,7 @@ export function Profile() {
                     </Reveal>
                 ))}
                 <Reveal className="ml-premise__block ml-premise__block--quote">
-                    <span className="ml-premise__num ml-mono">OPERATING PRINCIPLE</span>
+                    <span className="ml-premise__num ml-mono">HOW I WORK</span>
                     <p>{PULL_QUOTE}</p>
                 </Reveal>
                 <Reveal className="ml-premise__block">
@@ -311,99 +313,350 @@ export function Portrait() {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   03 — SELECTED WORK : pinned scene + image parallax
+   03 — SELECTED WORK : 3D cinema deck, spring scrub & iris wipe
    ───────────────────────────────────────────────────────────── */
-const SCENE_WINDOWS = [
-    { fade: [0, 0.22, 0.3], opacity: [1, 1, 0], move: [0, 0.33] },
-    { fade: [0.28, 0.36, 0.56, 0.64], opacity: [0, 1, 1, 0], move: [0.33, 0.67] },
-    { fade: [0.62, 0.7, 1], opacity: [0, 1, 1], move: [0.67, 1] },
+
+const SCENE_CHOREO = [
+    {
+        // Scene 01 starts locked-in cleanly when entering #work, then peels into depth
+        opIn: [0, 0.24, 0.37],
+        opOut: [1, 1, 0],
+        yIn: [0, 0.24, 0.38],
+        yOut: [0, 0, -56],
+        scaleIn: [0, 0.24, 0.38],
+        scaleOut: [1, 1, 0.9],
+        rotIn: [0, 0.24, 0.38],
+        rotOut: [0, 0, 5],
+        dwell: [0, 0.34],
+        snapTarget: 0.04,
+        immediate: true,
+    },
+    {
+        // Scene 02 glides up from depth, locks, then peels back
+        opIn: [0.24, 0.36, 0.60, 0.72],
+        opOut: [0, 1, 1, 0],
+        yIn: [0.24, 0.38, 0.60, 0.73],
+        yOut: [68, 0, 0, -56],
+        scaleIn: [0.24, 0.38, 0.60, 0.73],
+        scaleOut: [0.92, 1, 1, 0.9],
+        rotIn: [0.24, 0.38, 0.60, 0.73],
+        rotOut: [-6, 0, 0, 5],
+        dwell: [0.34, 0.68],
+        snapTarget: 0.49,
+        immediate: false,
+    },
+    {
+        // Scene 03 glides up from depth and stays locked cleanly through exit
+        opIn: [0.60, 0.73, 1],
+        opOut: [0, 1, 1],
+        yIn: [0.60, 0.74, 1],
+        yOut: [68, 0, 0],
+        scaleIn: [0.60, 0.74, 1],
+        scaleOut: [0.92, 1, 1],
+        rotIn: [0.60, 0.74, 1],
+        rotOut: [-6, 0, 0],
+        dwell: [0.70, 1],
+        snapTarget: 0.88,
+        immediate: false,
+    },
 ];
 
-function WorkSceneCard({ project, index, progress, reduceMotion }) {
-    const sceneWindow = SCENE_WINDOWS[index];
-    const opacity = useTransform(progress, sceneWindow.fade, sceneWindow.opacity);
-    const pointerEvents = useTransform(opacity, (v) => (v > 0.6 ? 'auto' : 'none'));
-    const y = useTransform(progress, sceneWindow.move, [50, -50]);
-    const imageY = useTransform(progress, sceneWindow.move, ['6%', '-10%']);
+function WorkVisualViewport({ project, dwellProgress, reduceMotion }) {
+    const frameRef = useRef(null);
+    const mx = useMotionValue(0);
+    const my = useMotionValue(0);
+    const gx = useMotionValue(50);
+    const gy = useMotionValue(50);
 
-    const bootFrom = sceneWindow.move[0] + 0.04;
-    const bootTo = Math.min(sceneWindow.move[0] + 0.26, 1);
-    const boot = useTransform(progress, [bootFrom, bootTo], [0, 1]);
-    const imageClip = useTransform(boot, [0, 1], ['inset(0 14% 0 14%)', 'inset(0 0% 0 0%)']);
-    const metricsOpacity = useTransform(boot, [0.25, 0.6], [0, 1]);
-    const metricsY = useTransform(boot, [0.25, 0.6], [18, 0]);
-    const stackOpacity = useTransform(boot, [0.4, 0.78], [0, 1]);
-    const linksOpacity = useTransform(boot, [0.62, 0.95], [0, 1]);
+    const tiltX = useSpring(my, { stiffness: 180, damping: 22 });
+    const tiltY = useSpring(mx, { stiffness: 180, damping: 22 });
+    const glowX = useSpring(gx, { stiffness: 160, damping: 24 });
+    const glowY = useSpring(gy, { stiffness: 160, damping: 24 });
+
+    const imgScale = useTransform(dwellProgress, [0, 1], [1.1, 1.01]);
+    const imgY = useTransform(dwellProgress, [0, 1], ['4%', '-4%']);
+    const irisClip = useTransform(
+        dwellProgress,
+        [0, 0.25],
+        ['inset(6% 6% 6% 6% round 2px)', 'inset(0% 0% 0% 0% round 0px)'],
+    );
+    const sheenX = useTransform(dwellProgress, [0, 0.45, 1], ['-120%', '140%', '140%']);
+
+    const handleMove = useCallback(
+        (e) => {
+            if (reduceMotion || !frameRef.current) return;
+            const rect = frameRef.current.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            mx.set((px - 0.5) * 9);
+            my.set((0.5 - py) * 7);
+            gx.set(px * 100);
+            gy.set(py * 100);
+        },
+        [mx, my, gx, gy, reduceMotion],
+    );
+
+    const handleLeave = useCallback(() => {
+        mx.set(0);
+        my.set(0);
+        gx.set(50);
+        gy.set(50);
+    }, [mx, my, gx, gy]);
+
+    const spotlight = useTransform([glowX, glowY], ([x, y]) =>
+        `radial-gradient(380px circle at ${x}% ${y}%, rgba(236, 212, 155, 0.16), transparent 65%)`,
+    );
+
+    return (
+        <motion.div
+            ref={frameRef}
+            onMouseMove={handleMove}
+            onMouseLeave={handleLeave}
+            className="ml-work__scene-visual"
+            style={{
+                rotateX: reduceMotion ? 0 : tiltX,
+                rotateY: reduceMotion ? 0 : tiltY,
+                transformStyle: 'preserve-3d',
+            }}
+        >
+            {project.image && (
+                <motion.div
+                    className="ml-work__scene-image-wrap"
+                    style={{
+                        clipPath: reduceMotion ? 'inset(0% 0% 0% 0%)' : irisClip,
+                    }}
+                >
+                    <motion.img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        className="ml-work__scene-img"
+                        style={{
+                            scale: reduceMotion ? 1 : imgScale,
+                            y: reduceMotion ? 0 : imgY,
+                        }}
+                    />
+                </motion.div>
+            )}
+
+            {/* Dynamic specular cursor spotlight */}
+            <motion.div
+                className="ml-work__spotlight"
+                style={{ background: spotlight }}
+                aria-hidden="true"
+            />
+
+            {/* Diagonal metallic sheen sweep */}
+            <motion.div
+                className="ml-work__sheen"
+                style={{ x: reduceMotion ? '140%' : sheenX }}
+                aria-hidden="true"
+            />
+
+            {/* Precision architectural viewfinder corners */}
+            <span className="ml-work__corner ml-work__corner--tl" aria-hidden="true" />
+            <span className="ml-work__corner ml-work__corner--tr" aria-hidden="true" />
+            <span className="ml-work__corner ml-work__corner--bl" aria-hidden="true" />
+            <span className="ml-work__corner ml-work__corner--br" aria-hidden="true" />
+
+            <motion.span
+                className="ml-work__boot-bar"
+                style={{ scaleX: reduceMotion ? 1 : dwellProgress }}
+                aria-hidden="true"
+            />
+
+            <div className="ml-work__scene-hud ml-mono">
+                <span className="ml-work__scene-num">FIG. {project.n} // 03</span>
+                <span className="ml-work__scene-plate">{project.category}</span>
+            </div>
+        </motion.div>
+    );
+}
+
+function WorkSceneCard({ project, index, progress, reduceMotion }) {
+    const choreo = SCENE_CHOREO[index];
+    const opacity = useTransform(progress, choreo.opIn, choreo.opOut);
+    const pointerEvents = useTransform(opacity, (v) => (v > 0.55 ? 'auto' : 'none'));
+    const y = useTransform(progress, choreo.yIn, choreo.yOut);
+    const scale = useTransform(progress, choreo.scaleIn, choreo.scaleOut);
+    const rotateX = useTransform(progress, choreo.rotIn, choreo.rotOut);
+    const zIndex = useTransform(opacity, (v) => (v > 0.45 ? 10 + index : 1));
+
+    const dwellProgress = useTransform(progress, choreo.dwell, [0, 1]);
+
+    // Card 01 enters crisp immediately; Cards 02 & 03 cascade sub-elements during transition
+    const enterStart = choreo.immediate ? 0 : 0.08;
+    const metricsOpacity = useTransform(
+        dwellProgress,
+        choreo.immediate ? [0, 0.01] : [enterStart, 0.36],
+        choreo.immediate ? [1, 1] : [0, 1],
+    );
+    const metricsY = useTransform(
+        dwellProgress,
+        choreo.immediate ? [0, 0.01] : [enterStart, 0.36],
+        choreo.immediate ? [0, 0] : [20, 0],
+    );
+    const stackOpacity = useTransform(
+        dwellProgress,
+        choreo.immediate ? [0, 0.01] : [0.22, 0.48],
+        choreo.immediate ? [1, 1] : [0, 1],
+    );
+    const stackY = useTransform(
+        dwellProgress,
+        choreo.immediate ? [0, 0.01] : [0.22, 0.48],
+        choreo.immediate ? [0, 0] : [14, 0],
+    );
+    const linksOpacity = useTransform(
+        dwellProgress,
+        choreo.immediate ? [0, 0.01] : [0.34, 0.56],
+        choreo.immediate ? [1, 1] : [0, 1],
+    );
+    const ghostY = useTransform(dwellProgress, [0, 1], [12, -16]);
 
     return (
         <motion.article
             className="ml-work__scene"
-            style={{ opacity, y: reduceMotion ? 0 : y, pointerEvents }}
+            style={{
+                opacity,
+                y: reduceMotion ? 0 : y,
+                scale: reduceMotion ? 1 : scale,
+                rotateX: reduceMotion ? 0 : rotateX,
+                pointerEvents,
+                zIndex,
+                transformPerspective: 1200,
+                transformOrigin: 'center center',
+            }}
         >
-            <div className="ml-work__scene-visual">
-                {project.image && (
-                    <motion.div
-                        className="ml-work__scene-image"
-                        style={{
-                            backgroundImage: `url(${project.image})`,
-                            y: reduceMotion ? 0 : imageY,
-                            clipPath: reduceMotion ? 'inset(0 0% 0 0%)' : imageClip,
-                        }}
-                    />
-                )}
-                <motion.span
-                    className="ml-work__boot-bar"
-                    style={{ scaleX: reduceMotion ? 1 : boot }}
-                    aria-hidden="true"
-                />
-                <span className="ml-work__scene-num ml-mono">{project.n} / 03</span>
-            </div>
+            {/* Top card progress border trace */}
+            <motion.div
+                className="ml-work__card-trace"
+                style={{ scaleX: reduceMotion ? 1 : dwellProgress }}
+                aria-hidden="true"
+            />
+
+            <WorkVisualViewport
+                project={project}
+                dwellProgress={dwellProgress}
+                reduceMotion={reduceMotion}
+            />
+
             <div className="ml-work__scene-copy">
+                <motion.span
+                    className="ml-work__ghost-num"
+                    style={{ y: reduceMotion ? 0 : ghostY }}
+                    aria-hidden="true"
+                >
+                    {project.n}
+                </motion.span>
+
                 <div className="ml-work-card__top ml-mono">
-                    <span>{project.category}</span><span>{project.year}</span>
+                    <span>{project.category}</span>
+                    <span>{project.year}</span>
                 </div>
+
                 <h3>{project.title}</h3>
                 <p className="ml-work-card__sub">{project.subtitle}</p>
                 <p className="ml-work-card__desc">{project.description}</p>
+
                 <div className="ml-work-card__meta">
-                    <span className="ml-mono">{project.status}</span>
+                    <span className="ml-mono">
+                        <i className="ml-work-card__pulse" aria-hidden="true" />
+                        {project.status}
+                    </span>
                     <motion.div
                         className="ml-work-card__metrics"
-                        style={{ opacity: reduceMotion ? 1 : metricsOpacity, y: reduceMotion ? 0 : metricsY }}
+                        style={{
+                            opacity: reduceMotion ? 1 : metricsOpacity,
+                            y: reduceMotion ? 0 : metricsY,
+                        }}
                     >
                         {project.metrics.map(([label, value]) => (
-                            <div key={label}><strong>{value}</strong><small className="ml-mono">{label}</small></div>
+                            <div key={label} className="ml-work-card__metric-row">
+                                <strong>{value}</strong>
+                                <small className="ml-mono">{label}</small>
+                            </div>
                         ))}
                     </motion.div>
                 </div>
+
                 <motion.ul
                     className="ml-work-card__stack ml-mono"
-                    style={{ opacity: reduceMotion ? 1 : stackOpacity }}
+                    style={{
+                        opacity: reduceMotion ? 1 : stackOpacity,
+                        y: reduceMotion ? 0 : stackY,
+                    }}
                 >
                     {project.stack.map((tool) => <li key={tool}>{tool}</li>)}
                 </motion.ul>
+
                 <motion.div
                     className="ml-work-card__links ml-mono"
                     style={{ opacity: reduceMotion ? 1 : linksOpacity }}
                 >
-                    {project.github && <a href={project.github} target="_blank" rel="noreferrer noopener">SOURCE ↗</a>}
-                    {project.link && <a href={project.link} target="_blank" rel="noreferrer noopener">VISIT ↗</a>}
+                    {project.github && (
+                        <a href={project.github} target="_blank" rel="noreferrer noopener" data-cursor>
+                            <span>SOURCE CODE</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    )}
+                    {project.link && (
+                        <a href={project.link} target="_blank" rel="noreferrer noopener" data-cursor>
+                            <span>LIVE SYSTEM</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    )}
                 </motion.div>
             </div>
         </motion.article>
     );
 }
 
-function WorkCount({ index, progress }) {
-    const sceneWindow = SCENE_WINDOWS[index];
-    const opacity = useTransform(progress, sceneWindow.fade, sceneWindow.opacity);
-    return <motion.span style={{ opacity }}>{String(index + 1).padStart(2, '0')}</motion.span>;
+function WorkChapterPill({ project, index, activeIndex, onSelect }) {
+    const isActive = activeIndex === index;
+    return (
+        <button
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onSelect(index)}
+            className={`ml-work__tab ${isActive ? 'is-active' : ''}`}
+            data-cursor
+        >
+            <span className="ml-mono ml-work__tab-num">{project.n}</span>
+            <span className="ml-work__tab-title">{project.title}</span>
+            {isActive && (
+                <motion.span
+                    layoutId="mlWorkActiveBar"
+                    className="ml-work__tab-bar"
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                />
+            )}
+        </button>
+    );
 }
 
 export function FeaturedWork() {
     const ref = useRef(null);
     const reduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+    const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.32 });
+    const effectiveProgress = reduceMotion ? scrollYProgress : smoothProgress;
+
+    const [activeIndex, setActiveIndex] = useState(0);
+
+    useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+        const next = latest < 0.31 ? 0 : latest < 0.67 ? 1 : 2;
+        if (next !== activeIndex) setActiveIndex(next);
+    });
+
+    const handleSelectChapter = useCallback((idx) => {
+        if (!ref.current) return;
+        const rect = ref.current.getBoundingClientRect();
+        const sectionTop = window.scrollY + rect.top;
+        const scrollableSpan = ref.current.offsetHeight - window.innerHeight;
+        const targetY = sectionTop + scrollableSpan * SCENE_CHOREO[idx].snapTarget;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }, []);
 
     return (
         <section id="work" ref={ref} className="ml-work" data-chapter="work">
@@ -412,27 +665,44 @@ export function FeaturedWork() {
                     <div>
                         <span className="ml-eyebrow">02 / SELECTED WORK</span>
                         <h2 className="ml-display">
-                            <MaskedLine>Three systems.</MaskedLine>
-                            <MaskedLine delay={0.08}><em>One standard.</em></MaskedLine>
+                            <MaskedLine>Selected</MaskedLine>
+                            <MaskedLine delay={0.08}><em>projects.</em></MaskedLine>
                         </h2>
                     </div>
                     <p>
-                        A Linux distribution, a compiled language and an autonomous Android daemon —
-                        each built solo, each measured against the machine rather than the roadmap.
+                        A few of the projects I’ve spent the most time on: a Linux distro, a small compiled language,
+                        and an Android service that runs in the background.
                     </p>
                 </div>
-                <div className="ml-work__count ml-mono" aria-hidden="true">
-                    {FEATURED.map((project, index) => (
-                        <WorkCount key={project.id} index={index} progress={scrollYProgress} />
-                    ))}
+
+                {/* Interactive scrubbed reel selector bar */}
+                <div className="ml-work__reel-bar">
+                    <div className="ml-work__tabs" role="tablist" aria-label="Featured systems">
+                        {FEATURED.map((project, index) => (
+                            <WorkChapterPill
+                                key={project.id}
+                                project={project}
+                                index={index}
+                                activeIndex={activeIndex}
+                                onSelect={handleSelectChapter}
+                            />
+                        ))}
+                    </div>
+                    <div className="ml-work__rail-track" aria-hidden="true">
+                        <motion.span
+                            className="ml-work__rail-fill"
+                            style={{ scaleX: effectiveProgress }}
+                        />
+                    </div>
                 </div>
+
                 <div className="ml-work__stage">
                     {FEATURED.map((project, index) => (
                         <WorkSceneCard
                             key={project.id}
                             project={project}
                             index={index}
-                            progress={scrollYProgress}
+                            progress={effectiveProgress}
                             reduceMotion={reduceMotion}
                         />
                     ))}
@@ -453,12 +723,12 @@ export function ProjectIndex() {
         <section id="index" className="ml-index" data-chapter="index">
             <div className="ml-index__head">
                 <div>
-                    <span className="ml-eyebrow">03 / THE INDEX</span>
-                    <h2 className="ml-display">Twelve systems. <em>One signature.</em></h2>
+                    <span className="ml-eyebrow">03 / PROJECT INDEX</span>
+                    <h2 className="ml-display">Other things <em>I’ve built.</em></h2>
                 </div>
                 <p>
-                    The complete register — from a Linux distribution to an LLVM backend and on-device ML daemons.
-                    Filter by discipline to see the range.
+                    A fuller list of my projects, from Linux tools to Android apps and experiments.
+                    Use the filters to browse by area.
                 </p>
             </div>
 
@@ -499,7 +769,7 @@ export function ProjectIndex() {
                     ))}
                 </AnimatePresence>
             </div>
-            <p className="ml-index__foot ml-mono">12 BUILDS · 04 DISCIPLINES · 01 OPERATOR</p>
+            <p className="ml-index__foot ml-mono">12 PROJECTS · 4 AREAS · BUILT BY ME</p>
         </section>
     );
 }
@@ -567,11 +837,11 @@ export function Craft() {
     return (
         <section id="craft" className="ml-craft" data-chapter="craft">
             <div className="ml-craft__head">
-                <span className="ml-eyebrow">04 / THE CRAFT</span>
-                <h2 className="ml-display">Four pillars. <em>One operator.</em></h2>
+                <span className="ml-eyebrow">04 / SKILLS</span>
+                <h2 className="ml-display">What I like <em>working on.</em></h2>
                 <p>
-                    Specify the constraint, remove the abstraction, then measure what the hardware actually did.
-                    That method shows up in every system on this page.
+                    These are the areas I keep coming back to—mostly low-level software, Android, and tooling.
+                    I’m still learning, but I’ve built enough to be comfortable getting my hands dirty.
                 </p>
             </div>
 
@@ -594,7 +864,7 @@ export function Craft() {
                     <div className="ml-prof__rows">
                         {PROFICIENCY.map((row) => <ProfRow key={row[0]} row={row} />)}
                     </div>
-                    <p className="ml-prof__note ml-mono">MEASURED AGAINST SHIPPED SYSTEMS, NOT TUTORIALS.</p>
+                    <p className="ml-prof__note ml-mono">Rough self-assessment based on projects I’ve shipped.</p>
                 </Reveal>
             </div>
 
@@ -659,9 +929,9 @@ export function Timeline() {
     return (
         <section id="timeline" className="ml-timeline" data-chapter="timeline">
             <div className="ml-timeline__head">
-                <span className="ml-eyebrow">05 / THE RECORD</span>
-                <h2 className="ml-display">A chronology of <em>consequence.</em></h2>
-                <p>Every milestone is a system that shipped, a compiler that learned, or a question still open.</p>
+                <span className="ml-eyebrow">05 / TIMELINE</span>
+                <h2 className="ml-display">How I got <em>here.</em></h2>
+                <p>A quick timeline of the projects, studies, and experiments that shaped how I build software.</p>
                 <div className="ml-timeline__active ml-mono" aria-hidden="true">
                     <span>NOW READING</span>
                     <strong>{active.year}</strong>
@@ -762,9 +1032,9 @@ export function Research() {
     return (
         <section className="ml-research" data-chapter="timeline">
             <div className="ml-research__head">
-                <span className="ml-eyebrow">06 / ON THE BENCH</span>
-                <h2 className="ml-display">Still <em>in motion.</em></h2>
-                <p>Active research and engineering work — branches open, benchmarks running, claims unverified until measured.</p>
+                <span className="ml-eyebrow">06 / CURRENT WORK</span>
+                <h2 className="ml-display">What I’m working <em>on now.</em></h2>
+                <p>A few active projects and research areas. Some are still rough, but they’re where I’m spending my time.</p>
             </div>
             <div className="ml-research__grid">
                 {RESEARCH.map((lab, index) => <ResearchCard key={lab.id} lab={lab} index={index} />)}
@@ -804,8 +1074,8 @@ export function Credentials() {
     return (
         <section className="ml-badges" data-chapter="timeline">
             <div className="ml-badges__head">
-                <span className="ml-eyebrow">07 / CREDENTIALS</span>
-                <h2 className="ml-display">Receipts, <em>quietly.</em></h2>
+                <span className="ml-eyebrow">07 / BADGES</span>
+                <h2 className="ml-display">Courses and <em>badges.</em></h2>
             </div>
             <div className="ml-badges__grid">
                 {BADGES.map(([title, date, image], index) => (
@@ -824,10 +1094,10 @@ export function Contact() {
         <section id="contact" className="ml-contact" data-chapter="contact">
             <div className="ml-contact__head">
                 <span className="ml-eyebrow">08 / CONTACT</span>
-                <h2 className="ml-display">Let's build something <em>that holds.</em></h2>
+                <h2 className="ml-display">Want to get in <em>touch?</em></h2>
                 <p>
-                    Open to engineering roles, systems contracts and research collaboration —
-                    especially where C++, Linux internals and Android meet real constraints.
+                    I’m open to engineering roles, internships, and freelance work. If you’re working on
+                    systems, Linux, or Android and think I could help, feel free to reach out.
                 </p>
             </div>
 
@@ -870,7 +1140,7 @@ export function Contact() {
                     ))}
                 </div>
                 <div className="ml-contact__details">
-                    <span className="ml-mono ml-contact__label">STATION</span>
+                    <span className="ml-mono ml-contact__label">DETAILS</span>
                     <p>{IDENTITY.location}</p>
                     <p className="ml-mono">{IDENTITY.status}</p>
                     <button className="ml-btn ml-contact__cta" onClick={() => goTo('top')} data-cursor>
@@ -890,8 +1160,8 @@ export function Footer() {
         <footer className="ml-footer" data-chapter="contact">
             <div className="ml-footer__top">
                 <div>
-                    <span className="ml-eyebrow">END OF RECORD</span>
-                    <p className="ml-footer__line">The systems remain. <em>The work continues.</em></p>
+                    <span className="ml-eyebrow">THANKS FOR SCROLLING</span>
+                    <p className="ml-footer__line">Built by hand. <em>Still learning.</em></p>
                 </div>
                 <button className="ml-footer__top-btn ml-mono" onClick={() => goTo('top')} data-cursor>
                     <span className="ml-footer__top-arrow" aria-hidden="true">↑</span> BACK TO TOP
@@ -899,9 +1169,16 @@ export function Footer() {
             </div>
             <div className="ml-footer__word" aria-hidden="true"><MaskedLine>SILUNA NUSAL</MaskedLine></div>
             <div className="ml-footer__base ml-mono">
-                <span>© 2026 SILUNA NUSAL DANGALLA — SYSTEMS &amp; ANDROID ARCHITECT</span>
-                <span>VOL. 01 / 12 BUILDS</span>
-                <span>COLOMBO · REMOTE WORLDWIDE</span>
+                <span>© 2026 SILUNA NUSAL DANGALLA</span>
+                <span>COLOMBO, SRI LANKA</span>
+                <button
+                    type="button"
+                    className="ml-footer__admin ml-mono"
+                    onClick={() => window.dispatchEvent(new CustomEvent('siluna:open-maintenance-admin'))}
+                    data-cursor
+                >
+                    COLOMBO · ADMIN CONTROL ⚙
+                </button>
             </div>
         </footer>
     );
