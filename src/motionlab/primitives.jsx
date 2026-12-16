@@ -136,8 +136,16 @@ export function MaintenanceBanner() {
             document.documentElement.style.setProperty('--ml-banner-h', `${h}px`);
         };
         updateOffset();
+
+        let ro;
+        if (visible && barRef.current && typeof ResizeObserver !== 'undefined') {
+            ro = new ResizeObserver(updateOffset);
+            ro.observe(barRef.current);
+        }
+
         window.addEventListener('resize', updateOffset);
         return () => {
+            if (ro) ro.disconnect();
             window.removeEventListener('resize', updateOffset);
             document.documentElement.style.setProperty('--ml-banner-h', '0px');
         };

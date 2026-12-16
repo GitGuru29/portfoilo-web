@@ -69,11 +69,11 @@
 }
 .ml-banner__inner {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: 0.5rem clamp(16px, 5vw, 84px);
+    padding: 0.55rem clamp(16px, 4vw, 64px);
     min-height: 36px;
 }
 .ml-banner__left {
-    display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;
+    display: flex; align-items: center; gap: 0.7rem; min-width: 0; flex: 1;
 }
 .ml-banner__dot {
     width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
@@ -85,14 +85,15 @@
     50% { opacity: 0.45; transform: scale(0.8); }
 }
 .ml-banner__badge {
-    flex-shrink: 0; padding: 0.18rem 0.45rem;
+    flex-shrink: 0; padding: 0.2rem 0.48rem;
     border: 1px solid rgba(201, 164, 92, 0.45);
     background: rgba(201, 164, 92, 0.12);
     font-size: 0.48rem; letter-spacing: 0.16em; color: var(--ml-gold-hi);
+    white-space: nowrap;
 }
 .ml-banner__msg {
-    margin: 0; font-size: 0.72rem; line-height: 1.3; color: var(--ml-mute);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin: 0; font-size: clamp(0.68rem, 0.85vw, 0.76rem); line-height: 1.42; color: var(--ml-mute);
+    white-space: normal; overflow-wrap: break-word;
 }
 .ml-banner__msg strong {
     font-weight: 600; color: var(--ml-paper); letter-spacing: 0.02em;
@@ -837,7 +838,9 @@
 }
 @media (max-width: 820px) {
     .ml-header__cta, .ml-brand__vol, .ml-rail, .ml-readout, .ml-hero__cue { display: none; }
-    .ml-banner__badge { display: none; }
+    .ml-banner__inner { align-items: flex-start; padding: 0.55rem 16px; gap: 0.65rem; }
+    .ml-banner__left { flex-wrap: wrap; gap: 0.35rem 0.55rem; }
+    .ml-banner__msg { flex-basis: 100%; font-size: 0.7rem; line-height: 1.42; }
     .ml-hero { padding: calc(8rem + var(--ml-banner-h, 0px)) 24px 6rem; align-items: flex-start; }
     .ml-hero__title { font-size: clamp(3rem, 13vw, 6rem); }
     .ml-hero__line--offset { padding-left: 0; }
@@ -885,7 +888,6 @@
 }
 @media (max-width: 520px) {
     .ml-mono { font-size: 0.58rem; }
-    .ml-banner__msg span { display: none; }
     .ml-banner__quit span:first-child { display: none; }
     .ml-btn { gap: 1rem; padding: 0.85rem; font-size: 0.52rem; }
     .ml-hero__title { font-size: 13vw; }
