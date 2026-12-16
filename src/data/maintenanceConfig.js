@@ -23,7 +23,7 @@ export const MAINTENANCE_CONFIG = {
     headline: "UNDER HEAVY 'JUST ONE MORE COMMIT' MODS",
 
     // Full bulletin message
-    message: "Bro, this site’s being rebuilt after “just one more tweak” x47. Expect jank, weird layouts, buttons with trust issues — I’m in the trenches, check back soon 😭",
+    message: "Rebuilt after “one quick tweak” ×47. Jank, weird layouts, buttons acting sus — I’m in the trenches 😭 Check back soon, bro.",
 
     // Operational telemetry status note
     statusNote: 'STATUS: HELD TOGETHER BY HOPE',
