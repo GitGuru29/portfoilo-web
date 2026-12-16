@@ -68,7 +68,7 @@ export default function BreakingNewsBanner() {
                     boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
                 }}
             >
-                <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-start sm:items-center justify-between gap-x-3 gap-y-2 text-xs">
                     <div className="flex items-center gap-2.5 shrink-0">
                         <span className="relative flex h-2 w-2">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c58b] opacity-60" />
@@ -87,22 +87,22 @@ export default function BreakingNewsBanner() {
                         </span>
                     </div>
 
-                    <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                    <div className="order-last sm:order-none flex-[1_1_100%] sm:flex-[1_1_0] min-w-0 flex flex-col gap-1">
                         <span
-                            className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px] shrink-0"
+                            className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px]"
                             style={{ color: '#f7f5f1' }}
                         >
                             {MAINTENANCE_CONFIG.headline}
                         </span>
                         <p
-                            className="text-[11px] sm:text-xs font-medium m-0 leading-relaxed"
+                            className="text-[11px] sm:text-xs font-medium m-0 leading-relaxed whitespace-normal break-words"
                             style={{ color: 'rgba(247,245,241,0.72)', fontFamily: 'var(--ml-font-ui, system-ui, sans-serif)' }}
                         >
                             {MAINTENANCE_CONFIG.message}
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
                         <span
                             className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[9px] tracking-wider uppercase"
                             style={{
