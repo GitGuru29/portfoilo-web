@@ -23,10 +23,10 @@ export const MAINTENANCE_CONFIG = {
     headline: "UNDER HEAVY 'JUST ONE MORE COMMIT' MODS",
 
     // Full bulletin message
-    message: "Bro, this site is getting rebuilt by a dev who said “quick tweak” 47 times. Expect jank, surprise layouts, and buttons with trust issues. I’m in the trenches—check back soon 😭",
+    message: "Bro, this site is getting rebuilt by a dev who said “quick tweak” 47 times. Expect jank, surprise layouts, and buttons with trust issues. I’m in the trenches—fixes drop midnight, Dec 17 (if the caffeine survives) 😭",
 
     // Operational telemetry status note
-    statusNote: 'STATUS: HELD TOGETHER BY HOPE',
+    statusNote: 'FIX ETA: MIDNIGHT DEC 17 // HELD BY HOPE',
 
     // Whether visitors can quit/dismiss the banner for their browser session
     allowDismiss: true,
