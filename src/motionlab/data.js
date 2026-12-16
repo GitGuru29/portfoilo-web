@@ -21,7 +21,7 @@ export const IDENTITY = {
 export const STATS = [
     { value: '12+', label: 'Engineering Projects', sub: 'Independent & collaborative' },
     { value: '3+', label: 'Years Building', sub: 'Software development' },
-    { value: '2027', label: 'Expected Graduation', sub: 'BSc (Hons) Software Engineering' },
+    { value: '6k+', label: 'Commits (Last 12 Months)', sub: 'Across GitHub repos' },
     { value: 'Global', label: 'Open to Opportunities', sub: 'On-site · Hybrid · Remote' },
 ];
 
