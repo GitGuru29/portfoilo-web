@@ -69,9 +69,9 @@ export default function BreakingNewsBanner() {
                 }}
             >
                 <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2.5 flex flex-col gap-2 text-xs">
-                    <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2.5 shrink-0">
-                            <span className="relative flex h-2 w-2">
+                    <div className="flex items-start sm:items-center justify-between gap-2 w-full">
+                        <div className="flex items-center gap-2.5 shrink-0 min-w-0">
+                            <span className="relative flex h-2 w-2 shrink-0">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c58b] opacity-60" />
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c58b]" />
                             </span>
@@ -83,7 +83,7 @@ export default function BreakingNewsBanner() {
                                     color: '#e2c58b',
                                 }}
                             >
-                                <Radio className="w-3 h-3 opacity-90" />
+                                <Radio className="w-3 h-3 opacity-90 shrink-0" />
                                 {MAINTENANCE_CONFIG.badge}
                             </span>
                         </div>
@@ -118,8 +118,8 @@ export default function BreakingNewsBanner() {
                                     onClick={handleDismiss}
                                     title="Dismiss for this session"
                                     aria-label="Dismiss banner"
-                                    className="p-1 rounded transition-colors cursor-pointer"
-                                    style={{ color: 'rgba(247,245,241,0.6)' }}
+                                    className="p-1.5 -mr-1 rounded transition-colors cursor-pointer"
+                                    style={{ color: 'rgba(247,245,241,0.7)' }}
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
