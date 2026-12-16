@@ -14,19 +14,19 @@
 export const MAINTENANCE_CONFIG = {
     // Fallback default if remote GitHub controller hasn't been created or is unreachable.
     // Authoritative worldwide ON/OFF state is stored in the `site-maintenance` GitHub Issue.
-    enabled: false,
+    enabled: true,
 
     // Header badge
-    badge: 'SYSTEM NOTICE // MAINTENANCE',
+    badge: 'SITE NOTICE // HEAVY MODS',
 
     // Main alert headline
-    headline: 'ACTIVE SITE REVISION IN PROGRESS',
+    headline: 'WEBSITE UNDER HEAVY MODIFICATION',
 
     // Full bulletin message
-    message: 'Upgrades and visual refinements are currently underway — all project dossiers and links remain fully accessible.',
+    message: 'Bro, this site is being rebuilt in real time — expect rough edges, layout shifts, and missing bits while upgrades land. Thanks for your patience.',
 
     // Operational telemetry status note
-    statusNote: 'ACCESS: OPEN · NOMINAL',
+    statusNote: 'STATUS: WORK IN PROGRESS',
 
     // Whether visitors can quit/dismiss the banner for their browser session
     allowDismiss: true,

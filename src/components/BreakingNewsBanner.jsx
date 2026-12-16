@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, Radio, X } from 'lucide-react';
+import { Radio, X } from 'lucide-react';
 import useStore from '../store/useStore';
 import {
     MAINTENANCE_CONFIG,
@@ -62,45 +62,68 @@ export default function BreakingNewsBanner() {
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full bg-[#8B0000] text-white border-b border-red-500/30 overflow-hidden relative z-50 shadow-md select-none"
+                className="w-full overflow-hidden relative z-[60] select-none border-b border-[rgba(226,197,139,0.35)]"
                 style={{
-                    backgroundImage: 'repeating-linear-gradient(45deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 12px, transparent 12px, transparent 24px)',
+                    background: 'linear-gradient(90deg, rgba(18,16,12,0.98) 0%, rgba(32,24,10,0.96) 50%, rgba(18,16,12,0.98) 100%)',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
                 }}
             >
-                <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs">
-                    {/* Left: Live Beacon + Badge */}
+                <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="relative flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-300" />
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#e2c58b] opacity-60" />
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#e2c58b]" />
                         </span>
-                        <span className="px-2 py-0.5 bg-black/40 border border-white/20 rounded font-mono text-[10px] tracking-[0.2em] uppercase font-bold text-red-100 flex items-center gap-1.5 shadow-sm">
-                            <Radio className="w-3 h-3 text-red-300 animate-pulse" />
+                        <span
+                            className="px-2 py-0.5 rounded font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase font-semibold flex items-center gap-1.5"
+                            style={{
+                                background: 'rgba(226,197,139,0.08)',
+                                border: '1px solid rgba(226,197,139,0.35)',
+                                color: '#e2c58b',
+                            }}
+                        >
+                            <Radio className="w-3 h-3 opacity-90" />
                             {MAINTENANCE_CONFIG.badge}
                         </span>
                     </div>
 
-                    {/* Middle: Headline & Informative Message */}
                     <div className="flex-1 min-w-0 flex items-center gap-2 sm:gap-3 overflow-hidden">
-                        <span className="font-space font-bold tracking-wide uppercase text-[11px] sm:text-xs text-white truncate shrink-0 hidden md:inline">
-                            {MAINTENANCE_CONFIG.headline}:
+                        <span
+                            className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px] truncate shrink-0 hidden md:inline"
+                            style={{ color: '#f7f5f1' }}
+                        >
+                            {MAINTENANCE_CONFIG.headline}
                         </span>
-                        <p className="font-sans text-[11px] sm:text-xs text-red-100/90 truncate font-medium m-0">
+                        <span className="hidden md:inline text-[rgba(226,197,139,0.5)]">—</span>
+                        <p
+                            className="text-[11px] sm:text-xs truncate font-medium m-0"
+                            style={{ color: 'rgba(247,245,241,0.72)', fontFamily: 'var(--ml-font-ui, system-ui, sans-serif)' }}
+                        >
                             {MAINTENANCE_CONFIG.message}
                         </p>
                     </div>
 
-                    {/* Right: Status Tag & Dismiss Button */}
                     <div className="flex items-center gap-2 shrink-0">
-                        <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 bg-black/30 border border-white/10 rounded font-mono text-[9px] tracking-wider uppercase text-emerald-300 font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span
+                            className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[9px] tracking-wider uppercase"
+                            style={{
+                                border: '1px solid rgba(232,206,150,0.2)',
+                                color: 'rgba(247,245,241,0.55)',
+                            }}
+                        >
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#e2c58b' }} />
                             {MAINTENANCE_CONFIG.statusNote}
                         </span>
 
                         <button
-                            onClick={() => useStore.getState().setAdminModalOpen(true)}
-                            title="Open Admin Maintenance Control Panel"
-                            className="hidden sm:inline-flex px-2 py-0.5 rounded bg-black/40 hover:bg-black/60 border border-white/20 font-mono text-[9px] uppercase tracking-wider text-red-100 hover:text-white transition-colors cursor-pointer"
+                            onClick={() => useStore.getState().setAdminModalOpen?.(true) || window.dispatchEvent(new CustomEvent('siluna:open-maintenance-admin'))}
+                            title="Open admin maintenance control"
+                            className="hidden sm:inline-flex px-2 py-0.5 rounded font-mono text-[9px] uppercase tracking-wider transition-colors cursor-pointer"
+                            style={{
+                                background: 'rgba(0,0,0,0.35)',
+                                border: '1px solid rgba(226,197,139,0.25)',
+                                color: 'rgba(247,245,241,0.85)',
+                            }}
                         >
                             Manage
                         </button>
@@ -108,9 +131,10 @@ export default function BreakingNewsBanner() {
                         {MAINTENANCE_CONFIG.allowDismiss && (
                             <button
                                 onClick={handleDismiss}
-                                title="Dismiss broadcast alert for this session"
+                                title="Dismiss for this session"
                                 aria-label="Dismiss banner"
-                                className="p-1 rounded hover:bg-black/30 text-red-200 hover:text-white transition-colors cursor-pointer"
+                                className="p-1 rounded transition-colors cursor-pointer"
+                                style={{ color: 'rgba(247,245,241,0.6)' }}
                             >
                                 <X className="w-4 h-4" />
                             </button>
