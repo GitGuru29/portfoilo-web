@@ -215,7 +215,7 @@ export default function HeroOverlay() {
                     <div className="w-full text-center overflow-hidden z-20 pointer-events-none">
                         <div ref={titleTopRef} className="will-change-transform">
                             <div className="font-mono text-[9px] sm:text-[11px] tracking-[0.35em] text-[var(--color-accent)] uppercase font-semibold mb-2">
-                                — PERSONAL OPERATING SYSTEM &amp; SYSTEMS ARCHITECT —
+                                — SOFTWARE ENGINEER · SYSTEMS, MOBILE &amp; WEB —
                             </div>
                             <h1
                                 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black tracking-tighter leading-none text-[var(--color-ink)]"

@@ -6,23 +6,23 @@
 export const IDENTITY = {
     name: 'Siluna Nusal Dangalla',
     short: 'Siluna Nusal',
-    role: 'Systems & Android Developer',
-    kicker: 'SYSTEMS & ANDROID DEVELOPER',
+    role: 'Software Engineer · Systems, Mobile & Web',
+    kicker: 'SOFTWARE ENGINEER · SYSTEMS, MOBILE & WEB',
     desk: 'COLOMBO · WORLDWIDE',
-    location: 'Colombo, Sri Lanka · UTC+05:30 · Remote Worldwide',
+    location: 'Colombo, Sri Lanka · UTC+05:30 · On-site · Hybrid · Remote',
     email: 'sdangalla44@gmail.com',
     github: 'https://github.com/GitGuru29',
     linkedin: 'https://www.linkedin.com/in/siluna-dangalla-0744a02b1/',
     x: 'https://x.com/siluna36074',
     cv: '/cv.pdf',
-    status: 'Open to roles & freelance work',
+    status: 'Available for internships & engineering roles',
 };
 
 export const STATS = [
-    { value: '12+', label: 'Projects Built', sub: 'Personal & open source' },
-    { value: '3+', label: 'Years Building', sub: 'Systems & Android' },
-    { value: '3k+', label: 'Commits Last Year', sub: 'Across my repos' },
-    { value: '< 1ms', label: 'IPC Latency', sub: 'Measured in local daemons' },
+    { value: '12+', label: 'Engineering Projects', sub: 'Independent & collaborative' },
+    { value: '3+', label: 'Years Building', sub: 'Software development' },
+    { value: '2027', label: 'Expected Graduation', sub: 'BSc (Hons) Software Engineering' },
+    { value: 'Global', label: 'Open to Opportunities', sub: 'On-site · Hybrid · Remote' },
 ];
 
 export const TECH_TICKER = [
@@ -195,9 +195,9 @@ export const DIRECTIVES = [
 ];
 
 export const BIO = [
-    'I\'m an undergraduate software engineering student in Colombo who likes working close to the hardware. Most of my time goes into systems programming, Linux internals, and compiler experiments.',
-    'I\'ve built things like AeroLang, a small compiled language, and AegisLayer, an Android background service that learns from device usage. I enjoy projects where I can understand what\'s happening under the hood instead of relying on layers of abstraction.',
-    'Day to day I work mostly in C/C++, Kotlin, Java, Python, and Linux/POSIX APIs. Depending on the project, that can mean sockets and daemons, Android internals, or a simple web interface when a tool needs one.',
+    'I\'m a final-year Software Engineering undergraduate from Sri Lanka who enjoys understanding how software works, from the operating system level to the applications people interact with every day.',
+    'My projects range from a custom Linux distribution and programming language to Android applications, cross-platform networking tools and web-based software. I enjoy taking an idea from its initial architecture through implementation, testing and refinement.',
+    'While systems programming is my strongest personal interest, I\'m comfortable working across different areas of software engineering. I value curiosity, adaptability and building software that solves practical problems.',
 ];
 
 export const PULL_QUOTE = 'I care about software that\'s easy to reason about, fast where it matters, and reliable on a normal day—not just in a demo.';

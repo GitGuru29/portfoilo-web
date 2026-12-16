@@ -77,7 +77,7 @@ export function Hero() {
 
                 <Reveal className="ml-hero__statement">
                     <span className="ml-mono">WHAT I DO</span>
-                    <p>Software close to the <em>hardware.</em></p>
+                    <p>Engineering beyond the <em>surface.</em></p>
                 </Reveal>
 
                 <div className="ml-hero__foot">
@@ -87,8 +87,7 @@ export function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.75, delay: 0.34, ease: EASE }}
                     >
-                        I’m Siluna, a software engineering student from Sri Lanka. I build Linux tools,
-                        Android apps, and small systems projects—mostly to learn how things work under the hood.
+                        I'm Siluna, a final-year Software Engineering undergraduate at SLTC Research University. I build software across Linux systems, Android applications, web platforms and backend services. Systems engineering is where my curiosity naturally takes me, but I enjoy solving problems across the entire software stack.
                     </motion.p>
 
                     <motion.div
@@ -118,7 +117,7 @@ export function Hero() {
                             <span>ABOUT ME</span>
                         </button>
                         <a className="ml-btn ml-btn--ghost" href={IDENTITY.cv} download data-cursor>
-                            <span>DOWNLOAD CV</span><span aria-hidden="true">↓</span>
+                            <span>MY EXPERIENCE</span><span aria-hidden="true">↓</span>
                         </a>
                     </motion.div>
 
@@ -131,7 +130,7 @@ export function Hero() {
                         <span>12+ PROJECTS</span>
                         <span>3+ YEARS BUILDING</span>
                         <span>C++ · KOTLIN · LINUX</span>
-                        <span className="is-open">● OPEN TO ROLES &amp; CONTRACTS</span>
+                        <span className="is-open">● AVAILABLE FOR INTERNSHIPS &amp; ENGINEERING ROLES</span>
                     </motion.div>
                 </div>
             </div>
@@ -1097,7 +1096,7 @@ export function Resume() {
         <section id="resume" className="ml-badges ml-resume" data-chapter="contact">
             <div className="ml-badges__head">
                 <span className="ml-eyebrow">08 / RESUME</span>
-                <h2 className="ml-display">My CV, <em>one page.</em></h2>
+                <h2 className="ml-display">My experience, <em>at a glance.</em></h2>
                 <p style={{ marginTop: '1rem', maxWidth: '36rem', color: 'var(--ml-muted, #a7a29a)', lineHeight: 1.7 }}>
                     A quick summary of my education, projects, and the tools I use most.
                 </p>
@@ -1119,11 +1118,16 @@ export function Contact() {
     return (
         <section id="contact" className="ml-contact" data-chapter="contact">
             <div className="ml-contact__head">
-                <span className="ml-eyebrow">08 / CONTACT</span>
+                <span className="ml-eyebrow">09 / CONTACT</span>
                 <h2 className="ml-display">Want to get in <em>touch?</em></h2>
                 <p>
-                    I’m open to engineering roles, internships, and freelance work. If you’re working on
-                    systems, Linux, or Android and think I could help, feel free to reach out.
+                    I'm currently open to software engineering internships, graduate opportunities and collaborative projects.
+                </p>
+                <p>
+                    While systems engineering and Linux development are my primary interests, I'm equally open to mobile, backend, full-stack and other software engineering opportunities.
+                </p>
+                <p>
+                    If you think my experience could be useful to your team, I'd love to connect.
                 </p>
             </div>
 
