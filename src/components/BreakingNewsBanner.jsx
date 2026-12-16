@@ -87,16 +87,15 @@ export default function BreakingNewsBanner() {
                         </span>
                     </div>
 
-                    <div className="flex-1 min-w-0 flex items-center gap-2 sm:gap-3 overflow-hidden">
+                    <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
                         <span
-                            className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px] truncate shrink-0 hidden md:inline"
+                            className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px] shrink-0"
                             style={{ color: '#f7f5f1' }}
                         >
                             {MAINTENANCE_CONFIG.headline}
                         </span>
-                        <span className="hidden md:inline text-[rgba(226,197,139,0.5)]">—</span>
                         <p
-                            className="text-[11px] sm:text-xs truncate font-medium m-0"
+                            className="text-[11px] sm:text-xs font-medium m-0 leading-relaxed"
                             style={{ color: 'rgba(247,245,241,0.72)', fontFamily: 'var(--ml-font-ui, system-ui, sans-serif)' }}
                         >
                             {MAINTENANCE_CONFIG.message}
