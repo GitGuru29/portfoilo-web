@@ -68,7 +68,7 @@ export default function BreakingNewsBanner() {
                     boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
                 }}
             >
-                <div className="max-w-[86rem] mx-auto px-3 sm:px-6 py-2.5 flex flex-col gap-2 text-xs">
+                <div className="w-full px-3 sm:px-6 py-2.5 flex flex-col gap-2 text-xs">
                     <div className="flex items-start sm:items-center justify-between gap-2 w-full">
                         <div className="flex items-center gap-2.5 shrink-0 min-w-0">
                             <span className="relative flex h-2 w-2 shrink-0">
@@ -88,7 +88,7 @@ export default function BreakingNewsBanner() {
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0 ml-auto">
                             <span
                                 className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[9px] tracking-wider uppercase"
                                 style={{
@@ -118,7 +118,7 @@ export default function BreakingNewsBanner() {
                                     onClick={handleDismiss}
                                     title="Dismiss for this session"
                                     aria-label="Dismiss banner"
-                                    className="p-1.5 -mr-1 rounded transition-colors cursor-pointer"
+                                    className="p-1.5 rounded transition-colors cursor-pointer"
                                     style={{ color: 'rgba(247,245,241,0.7)' }}
                                 >
                                     <X className="w-4 h-4" />
