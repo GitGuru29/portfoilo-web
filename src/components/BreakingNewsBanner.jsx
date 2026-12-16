@@ -58,11 +58,11 @@ export default function BreakingNewsBanner() {
     return (
         <AnimatePresence>
             <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full overflow-visible relative z-[60] select-none border-b border-[rgba(226,197,139,0.35)]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                className="w-full relative z-[60] select-none border-b border-[rgba(226,197,139,0.35)]"
                 style={{
                     background: 'linear-gradient(90deg, rgba(18,16,12,0.98) 0%, rgba(32,24,10,0.96) 50%, rgba(18,16,12,0.98) 100%)',
                     boxShadow: '0 8px 32px rgba(0,0,0,0.45)',
@@ -127,7 +127,7 @@ export default function BreakingNewsBanner() {
                         </div>
                     </div>
 
-                    <div className="min-w-0 w-full flex flex-col gap-1">
+                    <div className="min-w-0 w-full flex flex-col gap-1.5">
                         <span
                             className="font-semibold tracking-[0.12em] uppercase text-[10px] sm:text-[11px]"
                             style={{ color: '#f7f5f1' }}
@@ -136,7 +136,7 @@ export default function BreakingNewsBanner() {
                         </span>
                         <p
                             className="text-[11px] sm:text-xs font-medium m-0 leading-relaxed whitespace-normal break-words"
-                            style={{ color: 'rgba(247,245,241,0.72)', fontFamily: 'var(--ml-font-ui, system-ui, sans-serif)' }}
+                            style={{ color: 'rgba(247,245,241,0.78)', fontFamily: 'var(--ml-font-ui, system-ui, sans-serif)', maxWidth: '100%' }}
                         >
                             {MAINTENANCE_CONFIG.message}
                         </p>
