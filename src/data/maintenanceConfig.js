@@ -17,16 +17,16 @@ export const MAINTENANCE_CONFIG = {
     enabled: true,
 
     // Header badge
-    badge: 'SITE NOTICE // HEAVY MODS',
+    badge: 'DEV MODE // YOLO',
 
     // Main alert headline
-    headline: 'WEBSITE UNDER HEAVY MODIFICATION',
+    headline: "UNDER HEAVY 'JUST ONE MORE COMMIT' MODS",
 
     // Full bulletin message
-    message: 'Bro, this site is being rebuilt in real time — expect rough edges, layout shifts, and missing bits while upgrades land. Thanks for your patience.',
+    message: "Bro, this site is getting rebuilt by a dev who said “quick tweak” 47 times. Expect jank, surprise layouts, and buttons with trust issues. I’m in the trenches—check back soon 😭",
 
     // Operational telemetry status note
-    statusNote: 'STATUS: WORK IN PROGRESS',
+    statusNote: 'STATUS: HELD TOGETHER BY HOPE',
 
     // Whether visitors can quit/dismiss the banner for their browser session
     allowDismiss: true,
