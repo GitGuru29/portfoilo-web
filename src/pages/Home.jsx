@@ -1,44 +1,100 @@
 import React, { useEffect, useState } from 'react';
-import { Chrome } from '../motionlab/primitives';
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Github, Menu, X } from 'lucide-react';
 import MaintenanceControlModal from '../motionlab/MaintenanceControlModal';
-import {
-    Contact,
-    Credentials,
-    Craft,
-    FeaturedWork,
-    Footer,
-    Hero,
-    Portrait,
-    Profile,
-    ProjectIndex,
-    Research,
-    Resume,
-    Timeline,
-} from '../motionlab/sections';
+import { IDENTITY as me } from '../motionlab/data';
+import { disciplines, projects } from '../data/portfolio';
+import EngineeringStack from '../components/EngineeringStack';
+import { ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
 
-/**
- * SILUNA NUSAL — a single scroll narrative, organised as:
- * opening → profile → portrait → work → index → craft → record → contact.
- */
+function Navigation() {
+    const [open, setOpen] = useState(false);
+    return <nav className="site-nav" aria-label="Main" onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}
+        onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+        <div className="wrap nav-content">
+            <a className="brand" href="#top" onClick={() => setOpen(false)}>
+                <span className="avatar"><img src="/work/avatar.webp" alt=""/></span>Siluna Dangalla
+            </a>
+            <button className="mobile-menu" aria-label="Navigation menu" aria-expanded={open}
+                aria-controls="nav-items" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
+            <div className="nav-items" id="nav-items" data-open={open} onClick={() => setOpen(false)}>
+                <a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#about">About</a>
+            </div>
+            <div className="nav-actions">
+                <a className="github" href={me.github} aria-label="GitHub profile"><Github size={20}/></a>
+                <a className="btn dark" href="#contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight/></a>
+            </div>
+        </div>
+    </nav>;
+}
+
+function Expertise({active, setActive}) {
+    return <section id="expertise" className="block-section" aria-label="Expertise">
+        <h2>Expertise</h2>
+        <div className="expertise-layout">
+            <div className="disciplines" role="group" aria-label="Engineering specialties">
+                {disciplines.map(({label},i) => <button key={label} aria-pressed={active === i}
+                    aria-controls="examples" onClick={() => setActive(i)}>
+                    <span className="micro">0{i+1}</span> {label} <ArrowUpRight/>
+                </button>)}
+            </div>
+            <div id="examples" aria-live="polite">
+                <h3>{disciplines[active].title}</h3>
+                <p>{disciplines[active].text}</p>
+                {disciplines[active].projects.map(id => {
+                    const project = projects.find(p => p.id === id);
+                    return <ProjectLink project={project} key={id} className="example-link">{project.title}<ArrowUpRight/></ProjectLink>;
+                })}
+            </div>
+        </div>
+    </section>;
+}
+
+function Contact() {
+    const [status, setStatus] = useState('');
+    useEffect(() => {
+        if (!status) return;
+        const timer = setTimeout(() => setStatus(''), 3000);
+        return () => clearTimeout(timer);
+    }, [status]);
+    async function copyEmail() {
+        try {
+            await navigator.clipboard.writeText(me.email);
+            setStatus('Copied');
+        } catch {
+            setStatus('Select the address to copy it manually.');
+        }
+    }
+    return <footer id="contact">
+        <div className="wrap">
+            <h2>Let’s talk<span>.</span></h2>
+            <p>Have a project in mind or a role on your team?</p>
+            <div className="email-row">
+                <a href={'mailto:' + me.email}>{me.email} <ArrowUpRight/></a>
+                <button onClick={copyEmail} aria-label="Copy email address">{status === 'Copied' ? <Check/> : <Copy/>}</button>
+                <span role="status">{status}</span>
+            </div>
+            <div className="footer-links">
+                <a href={me.linkedin}>LinkedIn <ArrowUpRight/></a>
+                <a href={me.github}>GitHub <ArrowUpRight/></a>
+                <a href={me.cv}>Résumé <ArrowUpRight/></a>
+                <a href="#top" aria-label="Back to top"><ArrowUp/></a>
+            </div>
+        </div>
+    </footer>;
+}
+
 export default function Home() {
-    const [activeChapter, setActiveChapter] = useState('top');
+    const [active, setActive] = useState(0);
+    const explore = index => {
+        setActive(index);
+        const section = document.getElementById('expertise');
+        section.querySelectorAll('.disciplines button')[index].focus({ preventScroll: true });
+        section.scrollIntoView();
+    };
     const [adminOpen, setAdminOpen] = useState(() => {
         if (typeof window === 'undefined') return false;
         return window.location.search.includes('admin=1') || window.location.hash.includes('admin');
     });
-
-    useEffect(() => {
-        const sections = document.querySelectorAll('[data-chapter]');
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const hit = entries.find((entry) => entry.isIntersecting);
-                if (hit) setActiveChapter(hit.target.dataset.chapter);
-            },
-            { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
-        );
-        sections.forEach((section) => observer.observe(section));
-        return () => observer.disconnect();
-    }, []);
 
     useEffect(() => {
         const openAdmin = () => setAdminOpen(true);
@@ -56,27 +112,38 @@ export default function Home() {
         };
     }, []);
 
-    return (
-        <>
-            <Chrome activeChapter={activeChapter} />
-
-            <main className="ml-main">
-                <Hero />
-                <Profile />
-                <Portrait />
-                <FeaturedWork />
-                <ProjectIndex />
-                <Craft />
-                <Timeline />
-                <Research />
-                <Credentials />
-                <Resume />
-                <Contact />
+    return <>
+        <div className="portfolio" id="top">
+            <Navigation/>
+            <main className="wrap">
+                <header className="hero">
+                    <div className="intro">
+                        <a className="availability" href="#contact"><i/>Available for work</a>
+                        <h1>Full-stack<br/>engineer<span>.</span></h1>
+                        <p>I build web and mobile apps, backend APIs, and local AI tools. I also created <ProjectLink project={projects.find(p => p.id === 'archtitan')}>ArchTitan OS</ProjectLink>, a Linux distribution.</p>
+                        <div className="hero-actions">
+                            <a className="btn primary" href="#work">View work <ArrowDown/></a>
+                            <a className="btn secondary" href={me.cv} target="_blank" rel="noreferrer">Résumé <ArrowUpRight/></a>
+                        </div>
+                    </div>
+                    <EngineeringStack onExplore={explore}/>
+                </header>
+                <SelectedWork/>
+                <Expertise active={active} setActive={setActive}/>
+                <section id="about" className="block-section">
+                    <img src="/work/siluna.webp" loading="lazy" alt="Siluna Dangalla"/>
+                    <div>
+                        <h2>About me</h2>
+                        <p>I’m Siluna Nusal Dangalla, a software engineer based in Colombo, Sri Lanka.</p>
+                        <p>My favorite projects start with a small frustration. Sending files from my phone to my Mac led me to write two native apps. Wanting more control over my development machine led me to build ArchTitan OS.</p>
+                        <p>I like being able to follow a problem all the way from a button on a screen to the service, network, or operating system behind it.</p>
+                        <a className="arrow-link" href={me.cv}>View résumé <ArrowUpRight/></a>
+                    </div>
+                </section>
             </main>
-
-            <Footer />
-
-            <MaintenanceControlModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
-        </>
-    );
+            <Contact/>
+            <ProjectOverlays/>
+        </div>
+        <MaintenanceControlModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
+    </>;
 }
