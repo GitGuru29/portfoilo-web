@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Search, X } from 'lucide-react';
-import { disciplines, projects, selectedWork, sourceUrl } from '../data/portfolio';
+import { disciplines, legacyProjectIds, projects, selectedWork, sourceUrl } from '../data/portfolio';
+import { notes } from '../data/engineeringNotes';
 
 export function ProjectLink({ project, fromArchive = false, ...props }) {
     return <Link to={'/project/' + project.id} state={{ overlay: true, fromArchive }} {...props}/>;
@@ -42,14 +43,22 @@ export function SelectedWork() {
             <Link className="arrow-link" to="/projects" state={{overlay:true}}>All projects ({projects.length}) <ArrowUpRight/></Link>
         </div>
         <div className="project-grid">
-            {selectedWork.map(project => <ProjectLink className="project-card" key={project.id} project={project}>
-                <Cover project={project}/>
-                <div className="project-info">
-                    <span className="micro">{project.category}</span>
-                    <h3>{project.title} <ArrowUpRight/></h3>
-                    <p>{project.subtitle}</p>
+            {selectedWork.map(project => <article key={project.id} className="work-item">
+                <ProjectLink className="project-card" project={project}>
+                    <Cover project={project}/>
+                    <div className="project-info">
+                        <span className="micro">{project.category}</span>
+                        <h3>{project.title} <ArrowUpRight/></h3>
+                        <p>{project.subtitle}</p>
+                    </div>
+                </ProjectLink>
+                <div className="work-links">
+                    {project.website && <a href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={15}/></a>}
+                    {project.repos.map(([label, repo]) => <a key={repo} href={sourceUrl(repo)} target="_blank" rel="noreferrer">
+                        <Github size={15}/>{label}
+                    </a>)}
                 </div>
-            </ProjectLink>)}
+            </article>)}
         </div>
     </section>;
 }
@@ -60,6 +69,7 @@ function CaseStudy({project}) {
         <h2 id="case-title">{project.title}</h2>
         <p>{project.description}</p>
         <div className="case-links">
+            {project.demo && <a className="btn primary" href={'#demo-' + project.id}>Try the demo <ArrowRight/></a>}
             {project.website && <a className="btn primary" href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight/></a>}
             {project.repos.map(([label, repo]) => <a key={repo} className="btn secondary" href={sourceUrl(repo)} target="_blank" rel="noreferrer">
                 <Github/>{label}
@@ -120,13 +130,40 @@ function Overlay({children, close, back, titleId}) {
     </dialog>;
 }
 
+export function EngineeringNotes() {
+    return <section id="notes" className="block-section">
+        <h2>Engineering notes</h2>
+        {notes.map(note => <Link key={note.id} to={'/notes/' + note.id} state={{ overlay:true }} className="project-row">
+            <div><span className="micro">{note.topic}</span><h3>{note.title}</h3></div>
+            <ArrowUpRight/>
+        </Link>)}
+    </section>;
+}
+
+function Note({note}) {
+    const project = projects.find(p => p.id === note.id);
+    return <article className="case-study">
+        <span className="micro">{note.topic} · {project.title}</span>
+        <h2 id="note-title">{note.title}</h2>
+        <p>{note.intro}</p>
+        {note.sections.map(([title, body]) => <div key={title}><h3>{title}</h3><p>{body}</p></div>)}
+        <div className="case-links">
+            <ProjectLink project={project} className="btn primary">View project <ArrowRight/></ProjectLink>
+            <a className="btn secondary" href={sourceUrl(project.repos[0][1])} target="_blank" rel="noreferrer"><Github/>Source code</a>
+        </div>
+    </article>;
+}
+
 export function ProjectOverlays() {
     const { pathname, state } = useLocation();
     const navigate = useNavigate();
-    const project = projects.find(p => '/project/' + p.id === pathname);
+    const id = pathname.match(/^\/project\/([^/]+)$/)?.[1];
+    const project = projects.find(p => p.id === (legacyProjectIds.get(id) ?? id));
+    const note = notes.find(n => '/notes/' + n.id === pathname);
     const fromArchive = project && state?.fromArchive;
     const close = () => state?.overlay ? navigate(-1) : navigate('/', {replace:true});
     return <>
+        {note && <Overlay close={close} titleId="note-title"><Note note={note}/></Overlay>}
         {(pathname === '/projects' || fromArchive) && <Overlay close={close} titleId="overlay-title"><Archive/></Overlay>}
         {project && <Overlay close={close} titleId="case-title" back={fromArchive ? close : null}>
             <CaseStudy project={project}/>

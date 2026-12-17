@@ -4,7 +4,8 @@ import MaintenanceControlModal from '../motionlab/MaintenanceControlModal';
 import { IDENTITY as me } from '../motionlab/data';
 import { disciplines, projects } from '../data/portfolio';
 import EngineeringStack from '../components/EngineeringStack';
-import { ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
+import ProjectDemos from '../components/ProjectDemos';
+import { EngineeringNotes, ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
 
 function Navigation() {
     const [open, setOpen] = useState(false);
@@ -17,7 +18,7 @@ function Navigation() {
             <button className="mobile-menu" aria-label="Navigation menu" aria-expanded={open}
                 aria-controls="nav-items" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
             <div className="nav-items" id="nav-items" data-open={open} onClick={() => setOpen(false)}>
-                <a href="#work">Work</a><a href="#expertise">Expertise</a><a href="#about">About</a>
+                <a href="#work">Work</a><a href="#demos">Demos</a><a href="#expertise">Expertise</a><a href="#about">About</a>
             </div>
             <div className="nav-actions">
                 <a className="github" href={me.github} aria-label="GitHub profile"><Github size={20}/></a>
@@ -74,6 +75,7 @@ function Contact() {
                 <span role="status">{status}</span>
             </div>
             <div className="footer-links">
+                <img width="32" height="32" src="/sd.svg" alt="Siluna Dangalla"/>
                 <a href={me.linkedin}>LinkedIn <ArrowUpRight/></a>
                 <a href={me.github}>GitHub <ArrowUpRight/></a>
                 <a href={me.cv}>Résumé <ArrowUpRight/></a>
@@ -129,7 +131,9 @@ export default function Home() {
                     <EngineeringStack onExplore={explore}/>
                 </header>
                 <SelectedWork/>
+                <ProjectDemos/>
                 <Expertise active={active} setActive={setActive}/>
+                <EngineeringNotes/>
                 <section id="about" className="block-section">
                     <img src="/work/siluna.webp" loading="lazy" alt="Siluna Dangalla"/>
                     <div>

@@ -101,7 +101,7 @@ export function MaintenanceBanner() {
         headline: MAINTENANCE_CONFIG.headline,
         message: MAINTENANCE_CONFIG.message,
         targetIso: MAINTENANCE_CONFIG.targetIso,
-        updatedAt: 'init',
+        updatedAt: 'default',
     });
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [dismissedVer, setDismissedVer] = useState(() => {
@@ -221,6 +221,7 @@ export function MaintenanceBanner() {
                         <div className="ml-banner__right">
                             {countdown && (
                                 <div
+                                    aria-live="off"
                                     className={`ml-banner__timer ml-mono ${countdown.expired ? 'is-due' : ''}`}
                                     aria-label={countdown.expired ? 'Deploy window reached' : `Time remaining ${countdown.text}`}
                                 >

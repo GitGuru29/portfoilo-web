@@ -9,7 +9,7 @@ export const disciplines = [
     {
         label: 'Mobile', title: 'Mobile & desktop apps',
         text: 'I build native apps in Kotlin and Swift, and cross-platform apps with Flutter. With AeroDrop, I wrote both clients so an Android phone can discover a nearby Mac and send it files over Wi-Fi.',
-        projects: ['aerodrop', 'belidi', 'lankasmartmart'],
+        projects: ['titanshare', 'aerodrop', 'belidi'],
     },
     {
         label: 'Backend', title: 'APIs, data & AI',
@@ -81,9 +81,26 @@ const featured = [
 
 const additions = [
     {
-        id: 'registration', title: 'English Class Registration', year: '2026', areas: ['Frontend', 'Backend'],
+        id: 'titanshare', title: 'TitanShare', year: '2025–2026',
+        category: 'Android & Linux', areas: ['Mobile', 'Systems'], demo: true,
+        subtitle: 'An Android remote for Linux with a touchpad, keyboard, and local file sharing.',
+        description: 'I built both sides of TitanShare so I can control my Linux desktop from my Android phone. The Kotlin app finds the computer on the local network. A C++ service handles input, volume controls, and file transfers.',
+        repos: [['Android app', 'TitanShare-Android'], ['Linux service', 'TitanShare']],
+        stack: ['Kotlin', 'Jetpack Compose', 'C++17', 'mDNS', 'TCP', 'Linux uinput'],
+        sections: [
+            ['Finding the right computer', 'The Linux service announces itself over mDNS. The phone discovers nearby desktops without asking for an IP address. A six-digit PIN on the computer confirms which device to pair with.'],
+            ['Turning a swipe into a mouse movement', 'A single swipe produces a stream of tiny touch events. I accumulate the changes in position on Android before sending them to Linux. The service turns those changes into relative mouse movements through uinput, so lifting a finger never snaps the cursor back.'],
+            ['Knowing when a file has arrived', 'The sender announces the file name and size, waits for the receiver to be ready, and sends the data in chunks. A final acknowledgment lets the app distinguish a completed transfer from one interrupted by a Wi-Fi dropout.'],
+        ],
+    },
+    {
+        id: 'registration', demo: true, title: 'English Class Registration', year: '2026', areas: ['Frontend', 'Backend'],
         subtitle: 'A mobile registration form and a private teacher dashboard.',
         description: 'I built a form for parents to register a child for English classes. The public flow collects only a name and contact number. A separate dashboard uses Supabase authentication and administrator permissions to restrict access to registrations.',
+        sections: [
+            ['Avoiding duplicate sign-ups', 'Parents can type a Sri Lankan mobile number with a local prefix or a country code. I convert both formats to a single international form before saving. A unique index prevents the same number from creating a second registration.'],
+            ['Separating parents and teachers', 'The public role can add a registration but can’t read the list. Supabase checks the signed-in user against an administrator list before allowing dashboard access.'],
+        ],
         stack: ['React', 'TypeScript', 'Supabase', 'Vite'], repos: [['Source code', 'english-registraition']],
     },
     {
@@ -103,21 +120,19 @@ const additions = [
 // Preserve the existing archive, using only project-specific source links.
 const archiveDetails = {
     aegislayer: { areas: ['Mobile'], repo: 'AegisLayer' },
-    bybridge: { areas: ['Mobile', 'Systems'], images: [5,3,4].map((n,i) =>
-        [`/bybridge/android-${n}.png`, ['Bybridge dashboard', 'Remote touchpad', 'Remote keyboard'][i]]) },
-    titanshare: { areas: ['Systems'], repo: 'TitanShare' },
     'market-regime-intelligence': { areas: ['Backend'] },
     autogpuswitcher: { areas: ['Systems'], repo: 'AutoGpuSwitcher' },
     neonmonitor: { areas: ['Systems'] },
-    'titanshare-android': { areas: ['Mobile'], repo: 'TitanShare-Android' },
     gamemodex: { areas: ['Mobile'] },
     lankasmartmart: { areas: ['Mobile'], repo: 'LankaSmartMart' },
     'gesture-interaction-system': { areas: ['Mobile'] },
 };
+// Earlier versions linked to separate entries for the same product.
+export const legacyProjectIds = new Map([['bybridge', 'titanshare'], ['titanshare-android', 'titanshare']]);
 export const selectedWork = featured;
 export const projects = [
     ...featured, ...additions,
-    ...PROJECTS.filter(p => !featured.some(item => item.id === p.id)).map(p => {
+    ...PROJECTS.filter(p => !legacyProjectIds.has(p.id) && ![...featured, ...additions].some(item => item.id === p.id)).map(p => {
         const { areas, repo, images } = archiveDetails[p.id] ?? { areas: [] };
         return { ...p, areas, images, repos: repo ? [['Source code', repo]] : [] };
     }),

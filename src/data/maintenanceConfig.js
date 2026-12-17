@@ -14,7 +14,7 @@
 export const MAINTENANCE_CONFIG = {
     // Fallback default if remote GitHub controller hasn't been created or is unreachable.
     // Authoritative worldwide ON/OFF state is stored in the `site-maintenance` GitHub Issue.
-    enabled: false,
+    enabled: true,
 
     // Header badge
     badge: 'DEV MODE // YOLO',

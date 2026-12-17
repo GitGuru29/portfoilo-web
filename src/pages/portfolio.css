@@ -22,9 +22,10 @@ body::after { display: none; }
     font: 400 16px/1.55 'Inter', sans-serif;
     letter-spacing: -.025em;
     --nav: 84px;
+    padding-top:var(--ml-banner-h, 0px);
 }
 .portfolio .wrap { width: min(87.5%, 1264px); margin-inline:auto; }
-.portfolio :is(section,footer) { scroll-margin-top: var(--nav); }
+.portfolio :is(section,footer) { scroll-margin-top: calc(var(--nav) + var(--ml-banner-h, 0px)); }
 .portfolio :is(button, a) { cursor:pointer; transition: color .2s, background .2s, border-color .2s; }
 .portfolio :focus-visible { outline: 3px solid #5782ff; outline-offset: 4px; }
 .portfolio :is(h1,h2,h3) { font-weight: 600; text-wrap: balance; line-height: 1.08; }
@@ -57,7 +58,7 @@ body::after { display: none; }
 
 /* Navigation */
 .site-nav {
-    background: #fcfcfdea; backdrop-filter:blur(20px); position:sticky; top:0; z-index:5;
+    background: #fcfcfdea; backdrop-filter:blur(20px); position:sticky; top:var(--ml-banner-h, 0px); z-index:5;
     border-bottom:1px solid var(--line);
 }
 .nav-content {
@@ -248,7 +249,7 @@ html:has(.project-dialog[open]) { overflow:hidden; scrollbar-gutter:stable; }
     .portfolio .footer-links a { gap:3px; }
     .email-row { gap:10px; }
     .filters button { font-size:13px; padding:6px 10px; }
-    .screens:not(.bybridge) { flex-direction:column; }
+    .screens { flex-direction:column; }
     .case-study p { font-size:16px; }
 }
 @media(max-width:380px) {
@@ -258,3 +259,10 @@ html:has(.project-dialog[open]) { overflow:hidden; scrollbar-gutter:stable; }
     .section-heading { flex-wrap:wrap; gap:10px; }
     .portfolio .section-heading h2 { font-size:25px; }
 }
+
+.work-item { display:flex; flex-direction:column; min-width:0; }
+.work-item .project-card { display:block; flex:1; }
+.work-links { display:flex; flex-wrap:wrap; gap:10px 20px; padding-top:16px; }
+.work-links a { display:inline-flex; gap:6px; align-items:center; font-size:14px; font-weight:500; }
+.work-links a:first-child:has(.lucide-arrow-up-right) { color:var(--blue); }
+.work-links a:hover { text-decoration:underline; text-underline-offset:4px; }

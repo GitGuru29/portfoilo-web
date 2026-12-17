@@ -130,7 +130,7 @@ export async function fetchGlobalMaintenanceState() {
                 return state;
             }
 
-            // Repo is reachable and no maintenance issue exists yet -> default OFF
+            // Repo is reachable and no maintenance issue exists yet -> use the configured default
             const fallback = {
                 active: Boolean(MAINTENANCE_CONFIG.enabled),
                 headline: MAINTENANCE_CONFIG.headline,
@@ -162,7 +162,7 @@ export async function fetchGlobalMaintenanceState() {
         targetIso: MAINTENANCE_CONFIG.targetIso,
         issueNumber: null,
         issueUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
-        updatedAt: 'offline',
+        updatedAt: 'default',
         source: 'fallback',
     };
 }
