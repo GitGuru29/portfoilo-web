@@ -131,7 +131,7 @@ export default function Home({project}) {
                 <header className="hero">
                     <div className="intro">
                         <a className="availability" href="#contact"><i/>Available for work</a>
-                        <h1>Full-stack<br/>engineer<span>.</span></h1>
+                        <h1>Software<br/>Engineer<span>.</span></h1>
                         <p>I build web and mobile apps, backend APIs, and local AI tools. I also created <ProjectLink project={projects.find(p => p.id === 'archtitan')}>ArchTitan OS</ProjectLink>, a Linux distribution.</p>
                         <div className="hero-actions">
                             <a className="btn primary" href="#work">View work <ArrowDown/></a>
