@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Link as LinkIcon } from 'lucide-react';
 import { projectPath, projects, sourceUrl } from '../data/portfolio.js';
-import { IDENTITY } from '../motionlab/data.js';
+import { ProjectEvidence } from '../components/Evidence.jsx';
 import { tours } from '../data/tours.js';
 import Architecture from '../components/Architecture.jsx';
 
@@ -31,7 +31,7 @@ function ShareProject({project}) {
 
 function Walkthrough({project, tour}) {
     return <figure className="walkthrough" id="walkthrough">
-        <video controls playsInline preload="none" poster={'/tours/' + project.id + '.webp'}
+        <video data-project={project.id} controls playsInline preload="none" poster={'/tours/' + project.id + '.webp'}
             aria-label={project.title + ' walkthrough'} aria-describedby="tour-caption"
             width="1440" height="810" src={'/tours/' + project.id + '.mp4'}/>
         <figcaption id="tour-caption">
@@ -47,7 +47,7 @@ function Walkthrough({project, tour}) {
 export default function ProjectPage({project}) {
     const tour = tours[project.id];
     const related = projects.find(item => item.id !== project.id && item.areas.some(area => project.areas.includes(area)));
-    return <main className="project-page wrap">
+    return <main className="project-page wrap" id="main" tabIndex={-1}>
         <div className="project-tools">
             <a className="arrow-link" href="/#/projects"><ArrowLeft/>All projects</a>
             <ShareProject project={project}/>
@@ -65,6 +65,7 @@ export default function ProjectPage({project}) {
             </div>
         </header>
         {tour && <Walkthrough project={project} tour={tour}/>}
+        <ProjectEvidence project={project}/>
         <Architecture project={project}/>
         <div className="project-body">
             <aside>
@@ -76,11 +77,12 @@ export default function ProjectPage({project}) {
                 <p>{project.description}</p>
                 {project.sections?.map(([heading,body]) => <div key={heading}><h2>{heading}</h2><p>{body}</p></div>)}
                 {project.images && <div className={'screens ' + project.id}>
-                    {project.images.map(([src,alt]) => <a key={src} href={src} target="_blank" rel="noreferrer">
-                        <img src={src} alt={alt} loading="lazy"/>
+                    {project.images.map(image => <a key={image.src} href={image.src} target="_blank" rel="noreferrer">
+                        <img {...image} loading="lazy" decoding="async"
+                            sizes={project.images.length > 1 ? '(max-width:760px) 89vw, min(30vw, 350px)' : '(max-width:760px) 89vw, min(60vw, 710px)'}/>
                     </a>)}
                 </div>}
-                <a className="arrow-link project-inquiry" href={'mailto:' + IDENTITY.email + '?subject=' + encodeURIComponent('Project inquiry inspired by ' + project.title)}>Discuss a similar project <ArrowUpRight/></a>
+                <a className="arrow-link project-inquiry" href="#contact">Discuss a similar project <ArrowUpRight/></a>
             </article>
         </div>
         {related && <a className="related-project" href={projectPath(related)}>

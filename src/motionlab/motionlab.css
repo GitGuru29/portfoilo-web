@@ -62,6 +62,7 @@
 /* ── MAINTENANCE NOTICE BANNER ─────────────────────────────── */
 .ml-banner {
     position: fixed; top: 0; left: 0; right: 0; z-index: 750;
+    font-family: 'Inter', sans-serif;
     background: rgba(14, 12, 10, 0.94);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(201, 164, 92, 0.35);
@@ -112,14 +113,14 @@
 .ml-banner__clock {
     width: 11px; height: 11px; flex-shrink: 0; color: var(--ml-gold);
 }
-.ml-banner__timer-label { color: var(--ml-mute); }
+.ml-banner__timer-label { color: #c3bbaf; }
 .ml-banner__timer-val {
     color: var(--ml-gold-hi); font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .ml-banner__timer.is-due {
     border-color: rgba(192, 119, 79, 0.65); background: rgba(192, 119, 79, 0.16);
 }
-.ml-banner__timer.is-due .ml-banner__timer-val { color: var(--ml-copper); }
+.ml-banner__timer.is-due .ml-banner__timer-val { color: #ffb68c; }
 .ml-banner__quit {
     flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.4rem;
     padding: 0.22rem 0.6rem; border: 1px solid var(--ml-line-strong);

@@ -23,7 +23,7 @@ const marks = {
     neonmonitor: Terminal, gamemodex: Gamepad2, lankasmartmart: ScanLine, 'gesture-interaction-system': Hand,
 };
 const home = {
-    id: 'home', title: 'Full-stack engineer',
+    id: 'home', title: 'Software Engineer',
     subtitle: 'Web and mobile apps, backend APIs, local AI and Linux systems.',
 };
 const fileURL = path => pathToFileURL(resolve(path)).href;

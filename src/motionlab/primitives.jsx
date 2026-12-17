@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     AnimatePresence,
     motion,
@@ -159,7 +159,7 @@ export function MaintenanceBanner() {
         };
     }, []);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const updateOffset = () => {
             const h = visible && barRef.current ? barRef.current.offsetHeight : 0;
             document.documentElement.style.setProperty('--ml-banner-h', `${h}px`);
@@ -215,7 +215,7 @@ export function MaintenanceBanner() {
                         <div className="ml-banner__right">
                             {countdown && (
                                 <div
-                                    aria-live="off"
+                                    role="timer" aria-live="off"
                                     className={`ml-banner__timer ml-mono ${countdown.expired ? 'is-due' : ''}`}
                                     aria-label={countdown.expired ? 'Deploy window reached' : `Time remaining ${countdown.text}`}
                                 >
@@ -237,7 +237,7 @@ export function MaintenanceBanner() {
                                     type="button"
                                     onClick={handleQuit}
                                     className="ml-banner__quit ml-mono"
-                                    aria-label="Dismiss maintenance banner"
+                                    aria-label="Quit and dismiss maintenance banner"
                                     data-cursor
                                 >
                                     <span>QUIT</span>

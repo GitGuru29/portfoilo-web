@@ -4,6 +4,12 @@ export const disciplines = ['Frontend', 'Mobile', 'Backend', 'Systems'].map(labe
 
 export const projectPath = project => '/projects/' + project.id + '/';
 
+function screenshot(filename, alt, width, height, thumbnailWidth = 560) {
+    const src = '/work/' + filename;
+    const thumbnail = '/work/preview/' + filename;
+    return { src, alt, width, height, srcSet: thumbnail + ' ' + thumbnailWidth + 'w, ' + src + ' ' + width + 'w' };
+}
+
 const featured = [
     {
         id: 'archtitan', title: 'ArchTitan OS', year: '2024–2026',
@@ -12,7 +18,10 @@ const featured = [
         stack: ['C++20', 'Arch Linux', 'Qt / QML', 'Wayland', 'Btrfs'],
         website: 'https://www.archtitan.tech/',
         repos: [['OS repository', 'ArchTitan-OS']],
-        images: [['/work/quicksettings-dark.webp', 'ArchTitan desktop with the control center open'], ['/work/wallpaper-picker-dark.webp', 'ArchTitan wallpaper picker']],
+        images: [
+            screenshot('quicksettings-dark.webp', 'ArchTitan desktop with the control center open', 1920, 1080),
+            screenshot('wallpaper-picker-dark.webp', 'ArchTitan wallpaper picker', 1920, 1080),
+        ],
         description: 'I wanted a development machine I could keep changing without losing a working setup. I designed and led development of ArchTitan, an Arch Linux distribution with its own desktop controls, background services, and update tools.',
         sections: [
             ['Keeping the desktop responsive', 'A large build competes with the apps I’m using. I wrote a C++ hardware manager that uses Linux control groups to manage CPU and memory, then connected desktop controls to system services through D-Bus.'],
@@ -26,7 +35,7 @@ const featured = [
         stack: ['Next.js', 'TypeScript', 'React', 'C++', 'Android NDK'],
         website: 'https://aero-lang-web.vercel.app/',
         repos: [['Web app', 'AeroLang-web'], ['Compiler', 'AeroLang_Demo']],
-        images: [['/work/aero-web.webp', 'AeroLang site with a code example and links to the documentation and playground']],
+        images: [screenshot('aero-web.webp', 'AeroLang site with a code example and links to the documentation and playground', 1440, 960)],
         description: 'Learning a language usually starts with installing tools. I built a website where developers can read an example, edit it, and see how the language behaves before setting up an Android build.',
         sections: [
             ['In the browser', 'I built the documentation, example gallery, and playground in Next.js and TypeScript. The editor saves work locally and lets readers export snippets. It simulates execution so a visitor can explore the syntax without a native toolchain.'],
@@ -39,7 +48,7 @@ const featured = [
         subtitle: 'Direct file transfers from Android to macOS over local Wi-Fi.',
         stack: ['Kotlin', 'Jetpack Compose', 'Swift', 'Bonjour', 'TLS 1.3'],
         repos: [['Android app', 'AeroDropAndroid'], ['Mac app', 'AeroDropMac']],
-        images: [['/work/aerodrop.webp', 'AeroDrop macOS panel showing nearby devices and the file drop area']],
+        images: [screenshot('aerodrop.webp', 'AeroDrop macOS panel showing nearby devices and the file drop area', 900, 793, 360)],
         description: 'Getting a file from my Android phone onto a Mac shouldn’t require an account or a cloud upload. I built an Android app and a macOS menu bar utility that communicate on the local network.',
         sections: [
             ['Finding the other device', 'The Android app advertises its presence on the network. The Mac uses Bonjour to discover it, so there’s no need to type an IP address. Both clients speak the same transfer protocol over TLS.'],

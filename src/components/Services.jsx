@@ -1,10 +1,9 @@
 import React from 'react';
 import { ArrowUpRight, ArrowRight, AppWindow, Smartphone, Database, Cpu, BrainCircuit } from 'lucide-react';
-import { IDENTITY } from '../motionlab/data';
 import { projects } from '../data/portfolio';
 import { ProjectLink } from './ProjectShowcase';
 
-const services = [
+export const services = [
     {
         name: 'Websites & business apps', icon: AppWindow,
         title: 'Give customers a simpler way to sign up.',
@@ -42,11 +41,9 @@ const services = [
     },
 ];
 
-export default function Services({ active, setActive }) {
+export default function Services({ active, setActive, onInquire }) {
     const service = services[active];
     const project = projects.find(p => p.id === service.project);
-    const subject = encodeURIComponent('Project inquiry — ' + service.name);
-    const body = encodeURIComponent('Hi Siluna,\n\nI’m interested in ' + service.name.toLowerCase() + '.\n\nWhat I need help with\n\nWho will use it\n\nIdeal timeline\n');
     return <section id="services" className="block-section services">
         <h2>What I can build for you</h2>
         <div className="services-layout">
@@ -65,7 +62,7 @@ export default function Services({ active, setActive }) {
                         <strong>{project.title} <ArrowUpRight size={18}/></strong>
                         <span>{service.example}</span>
                     </ProjectLink>
-                    <a className="btn primary" href={'mailto:' + IDENTITY.email + '?subject=' + subject + '&body=' + body}>Discuss your project <ArrowUpRight/></a>
+                    <a className="btn primary" href="#contact" onClick={() => onInquire(service.name)}>Discuss your project <ArrowUpRight/></a>
                 </div>
             </div>
         </div>

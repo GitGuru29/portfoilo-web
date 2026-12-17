@@ -8,7 +8,9 @@
 @import "@fontsource/space-grotesk/latin-700.css";
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-600.css";
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./pages";
+@source "./motionlab/MaintenanceControlModal.jsx";
 
 /* ─────────────────────────────────────────────────────────────
    SILUNA NUSAL — OBSIDIAN / CHAMPAGNE

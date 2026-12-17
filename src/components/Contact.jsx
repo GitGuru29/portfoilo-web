@@ -5,10 +5,7 @@ import { Mail, Calendar, MapPin, Send, CheckCircle, Copy, Check, ExternalLink, S
 import useStore from '../store/useStore';
 import { playClickSound } from '../utils/soundFX';
 
-// ── EmailJS Live Credentials ──
-const EMAILJS_SERVICE_ID  = 'service_1exynem';
-const EMAILJS_TEMPLATE_ID = 'template_2496aag';
-const EMAILJS_PUBLIC_KEY  = 'kohy1zbTWHPEUKXq-';
+import { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY } from '../services/inquiries';
 
 const STATUS = { IDLE: 'idle', SENDING: 'sending', SUCCESS: 'success', ERROR: 'error' };
 

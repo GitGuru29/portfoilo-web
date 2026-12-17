@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ProjectPage from '../src/pages/ProjectPage.jsx';
+import { tours } from '../src/data/tours.js';
 import { projects, projectPath } from '../src/data/portfolio.js';
 
 const site = 'https://silunadangalla.vercel.app';
@@ -23,6 +24,10 @@ function projectHtml(template, project) {
         author: { '@type': 'Person', name: 'Siluna Nusal Dangalla', url: site + '/' },
     };
     const content = renderToStaticMarkup(createElement(ProjectPage, { project }));
+    if (tours[project.id]) {
+        const preload = '<link rel="preload" as="image" fetchpriority="high" href="/tours/' + project.id + '.webp">';
+        template = template.replace('</head>', preload + '\n  </head>');
+    }
     return template
         .replace(/<title>.*?<\/title>/, '<title>' + title + '</title>')
         .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, '$1' + description)

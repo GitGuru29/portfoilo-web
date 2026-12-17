@@ -43,8 +43,13 @@ body::after { display: none; }
     --nav: 84px;
     padding-top:var(--ml-banner-h, 0px);
 }
+.portfolio .skip-link {
+    position:fixed; top:var(--ml-banner-h,0px); left:16px; z-index:8; background:var(--surface);
+    color:var(--ink); padding:12px; border-radius:6px; transform:translateY(-600%);
+}
+.portfolio .skip-link:focus { transform:none; }
 .portfolio .wrap { width: min(87.5%, 1264px); margin-inline:auto; }
-.portfolio :is(section,footer) { scroll-margin-top: calc(var(--nav) + var(--ml-banner-h, 0px)); }
+.portfolio :is(main,section,footer) { scroll-margin-top: calc(var(--nav) + var(--ml-banner-h, 0px)); }
 .portfolio :is(button, a) { cursor:pointer; transition: color .2s, background .2s, border-color .2s; }
 .portfolio :focus-visible { outline: 3px solid #5782ff; outline-offset: 4px; }
 .portfolio :is(h1,h2,h3) { font-weight: 600; text-wrap: balance; line-height: 1.08; }
@@ -295,8 +300,8 @@ html:has(.project-dialog[open]) { overflow:hidden; scrollbar-gutter:stable; }
     }
     @supports (animation-timeline: view()) {
         @keyframes rise {
-            from { opacity:.55; translate:0 18px; }
-            to { opacity:1; translate:0 0; }
+            from { translate:0 18px; }
+            to { translate:0 0; }
         }
         .portfolio :is(.work-item,.services-layout,.demo-stage,#notes .project-row,#about,.architecture,.project-body,.related-project):not(:focus-within) {
             animation:rise linear both;

@@ -36,7 +36,7 @@ function Trackpad({ move, tap }) {
             move(...deltas[event.key]);
         }
     }
-    return <button type="button" className="trackpad" aria-label="Drag or use arrow keys to move the pointer. Tap or press Enter to click."
+    return <button type="button" className="trackpad" aria-description="Use arrow keys to move the pointer and Enter to click."
         onPointerDown={start} onPointerMove={track} onKeyDown={keys}
         onPointerUp={e => { if (drag.current?.id === e.pointerId && drag.current.distance < 5) tap(); }}
         onLostPointerCapture={() => { drag.current = null; }}

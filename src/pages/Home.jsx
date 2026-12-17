@@ -5,6 +5,9 @@ import { IDENTITY as me } from '../motionlab/data';
 import { projects } from '../data/portfolio';
 import ProjectPage from './ProjectPage';
 import Services from '../components/Services';
+import InquiryForm, { feedback } from '../components/InquiryForm';
+import { Recommendations } from '../components/Evidence';
+import { engagement } from '../services/analytics';
 import EngineeringStack from '../components/EngineeringStack';
 import ProjectDemos from '../components/ProjectDemos';
 import { EngineeringNotes, ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
@@ -44,7 +47,7 @@ function Navigation() {
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
         <div className="wrap nav-content">
             <a className="brand" href="/#top" onClick={() => setOpen(false)}>
-                <span className="avatar"><img src="/work/avatar.webp" alt=""/></span>Siluna Dangalla
+                <span className="avatar"><img src="/work/preview/avatar.webp" width="160" height="89" alt=""/></span>Siluna Dangalla
             </a>
             <button className="mobile-menu" aria-label="Navigation menu" aria-expanded={open}
                 aria-controls="nav-items" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
@@ -60,7 +63,7 @@ function Navigation() {
     </nav>;
 }
 
-function Contact() {
+function Contact({ project, topic, setTopic }) {
     const [status, setStatus] = useState('');
     useEffect(() => {
         if (!status) return;
@@ -71,24 +74,30 @@ function Contact() {
         try {
             await navigator.clipboard.writeText(me.email);
             setStatus('Copied');
+            engagement('Email copied');
         } catch {
             setStatus('Select the address to copy it manually.');
         }
     }
     return <footer id="contact">
         <div className="wrap">
-            <h2>Let’s talk<span>.</span></h2>
-            <p>Have a project in mind or a role on your team?</p>
-            <div className="email-row">
-                <a href={'mailto:' + me.email}>{me.email} <ArrowUpRight/></a>
-                <button onClick={copyEmail} aria-label="Copy email address">{status === 'Copied' ? <Check/> : <Copy/>}</button>
-                <span role="status">{status}</span>
+            <div className="contact-layout">
+                <div className="contact-intro">
+                    <h2>Let’s talk<span>.</span></h2>
+                    <p>Have a project in mind or a role on your team?</p>
+                    <div className="email-row">
+                        <a href={'mailto:' + me.email}>{me.email} <ArrowUpRight/></a>
+                        <button onClick={copyEmail} aria-label="Copy email address">{status === 'Copied' ? <Check/> : <Copy/>}</button>
+                        <span role="status">{status}</span>
+                    </div>
+                </div>
+                <InquiryForm project={project} topic={topic} setTopic={setTopic}/>
             </div>
             <div className="footer-links">
                 <img width="32" height="32" src="/sd.svg" alt="Siluna Dangalla"/>
                 <a href={me.linkedin}>LinkedIn <ArrowUpRight/></a>
                 <a href={me.github}>GitHub <ArrowUpRight/></a>
-                <a href={me.cv}>Résumé <ArrowUpRight/></a>
+                <a href={me.cv} download>Download résumé <ArrowDown/></a>
                 <a href="#top" aria-label="Back to top"><ArrowUp/></a>
             </div>
         </div>
@@ -96,6 +105,7 @@ function Contact() {
 }
 
 export default function Home({project}) {
+    const [topic, setTopic] = useState('Project inquiry');
     const [active, setActive] = useState(0);
     const explore = index => {
         setActive(index);
@@ -126,8 +136,9 @@ export default function Home({project}) {
 
     return <>
         <div className="portfolio" id="top">
+            <a className="skip-link" href="#main">Skip to content</a>
             <Navigation/>
-            {project ? <ProjectPage project={project}/> : <main className="wrap">
+            {project ? <ProjectPage project={project}/> : <main className="wrap" id="main" tabIndex={-1}>
                 <header className="hero">
                     <div className="intro">
                         <a className="availability" href="#contact"><i/>Available for work</a>
@@ -141,11 +152,12 @@ export default function Home({project}) {
                     <EngineeringStack onExplore={explore}/>
                 </header>
                 <SelectedWork/>
-                <Services active={active} setActive={setActive}/>
+                <Recommendations onFeedback={() => setTopic(feedback)}/>
+                <Services active={active} setActive={setActive} onInquire={setTopic}/>
                 <ProjectDemos/>
                 <EngineeringNotes/>
                 <section id="about" className="block-section">
-                    <img src="/work/siluna.webp" loading="lazy" alt="Siluna Dangalla"/>
+                    <img src="/work/siluna.webp" width="1050" height="591" loading="lazy" alt="Siluna Dangalla"/>
                     <div>
                         <h2>About me</h2>
                         <p>I’m Siluna Nusal Dangalla, a software engineer based in Colombo, Sri Lanka.</p>
@@ -155,7 +167,7 @@ export default function Home({project}) {
                     </div>
                 </section>
             </main>}
-            <Contact/>
+            <Contact project={project} topic={topic} setTopic={setTopic}/>
             {!project && <ProjectOverlays/>}
         </div>
         <MaintenanceControlModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />

@@ -28,11 +28,13 @@ function CoreArt() {
 }
 
 function Cover({project}) {
+    const small = project.id === 'aerodrop';
     return <div className={'project-cover ' + project.id} aria-hidden="true">
         {project.id === 'coreai' ? <CoreArt/> :
             <div className="device">
                 {project.id === 'aerolang' && <div className="browser-bar"><i/><i/><i/></div>}
-                <img src={project.images[0][0]} alt="" loading="lazy"/>
+                <img {...project.images[0]} alt="" loading="lazy" decoding="async"
+                    sizes={small ? '(max-width:760px) 52vw, min(26vw, 360px)' : '(max-width:760px) 76vw, min(38vw, 530px)'}/>
             </div>}
     </div>;
 }
@@ -44,7 +46,7 @@ export function SelectedWork() {
             <Link className="arrow-link" to="/projects" state={{overlay:true}}>All projects ({projects.length}) <ArrowUpRight/></Link>
         </div>
         <div className="project-grid">
-            {selectedWork.map(project => <article key={project.id} className="work-item">
+            {selectedWork.map(project => <article key={project.id} data-project={project.id} className="work-item">
                 <ProjectLink className="project-card" project={project}>
                     <Cover project={project}/>
                     <div className="project-info">
