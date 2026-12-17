@@ -53,7 +53,10 @@ export default function ProjectPage({project}) {
             <ShareProject project={project}/>
         </div>
         <header className="project-intro">
-            <div className="micro">{project.category || project.areas.join(' / ')} · {project.year}</div>
+            <div className="work-meta micro">
+                {project.category || project.areas.join(' / ')} · {project.year}
+                <span className="project-status">{project.status}</span>
+            </div>
             <h1>{project.title}</h1>
             <p>{project.subtitle}</p>
             <div className="case-links">

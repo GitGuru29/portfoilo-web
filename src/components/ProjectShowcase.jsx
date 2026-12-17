@@ -29,14 +29,42 @@ function CoreArt() {
 
 function Cover({project}) {
     const small = project.id === 'aerodrop';
+    const desktopSize = project.spotlight ? 'min(45vw, 618px)' : 'min(25vw, 340px)';
     return <div className={'project-cover ' + project.id} aria-hidden="true">
         {project.id === 'coreai' ? <CoreArt/> :
             <div className="device">
                 {project.id === 'aerolang' && <div className="browser-bar"><i/><i/><i/></div>}
                 <img {...project.images[0]} alt="" loading="lazy" decoding="async"
-                    sizes={small ? '(max-width:760px) 52vw, min(26vw, 360px)' : '(max-width:760px) 76vw, min(38vw, 530px)'}/>
+                    sizes={small ? '(max-width:760px) 52vw, min(17vw, 240px)' : '(max-width:760px) 76vw, ' + desktopSize}/>
             </div>}
     </div>;
+}
+
+function WorkLinks({ project }) {
+    return <div className="work-links">
+        {tours[project.id]
+            ? <a href={projectPath(project) + '#walkthrough'}>Watch walkthrough <ArrowUpRight size={15}/></a>
+            : <a href={projectPath(project) + '#architecture'}>Explore architecture <ArrowUpRight size={15}/></a>}
+        {project.website && <a href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={15}/></a>}
+        {project.repos.map(([label, repo]) => <a key={repo} href={sourceUrl(repo)} target="_blank" rel="noreferrer">
+            <Github size={15}/>{label}
+        </a>)}
+    </div>;
+}
+
+function Spotlight({ project }) {
+    return <article className="work-item spotlight" data-project={project.id}>
+        <Cover project={project}/>
+        <div className="spotlight-copy">
+            <div className="work-meta micro">Featured project <span className="project-status">{project.status}</span></div>
+            <h3>{project.title}</h3>
+            <p>{project.spotlight}</p>
+            <ProjectLink project={project} className="project-card arrow-link" aria-label={'View case study for ' + project.title}>
+                View case study <ArrowRight aria-hidden="true"/>
+            </ProjectLink>
+            <WorkLinks project={project}/>
+        </div>
+    </article>;
 }
 
 export function SelectedWork() {
@@ -46,25 +74,19 @@ export function SelectedWork() {
             <Link className="arrow-link" to="/projects" state={{overlay:true}}>All projects ({projects.length}) <ArrowUpRight/></Link>
         </div>
         <div className="project-grid">
-            {selectedWork.map(project => <article key={project.id} data-project={project.id} className="work-item">
-                <ProjectLink className="project-card" project={project}>
-                    <Cover project={project}/>
-                    <div className="project-info">
-                        <span className="micro">{project.category}</span>
-                        <h3>{project.title} <ArrowUpRight/></h3>
-                        <p>{project.subtitle}</p>
-                    </div>
-                </ProjectLink>
-                <div className="work-links">
-                    {tours[project.id]
-                        ? <a href={projectPath(project) + '#walkthrough'}>Watch walkthrough <ArrowUpRight size={15}/></a>
-                        : <a href={projectPath(project) + '#architecture'}>Explore architecture <ArrowUpRight size={15}/></a>}
-                    {project.website && <a href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={15}/></a>}
-                    {project.repos.map(([label, repo]) => <a key={repo} href={sourceUrl(repo)} target="_blank" rel="noreferrer">
-                        <Github size={15}/>{label}
-                    </a>)}
-                </div>
-            </article>)}
+            {selectedWork.map(project => project.spotlight
+                ? <Spotlight project={project} key={project.id}/>
+                : <article key={project.id} data-project={project.id} className="work-item">
+                    <ProjectLink className="project-card" project={project}>
+                        <Cover project={project}/>
+                        <div className="project-info">
+                            <div className="work-meta micro">{project.category} <span className="project-status">{project.status}</span></div>
+                            <h3>{project.title} <ArrowUpRight/></h3>
+                            <p>{project.subtitle}</p>
+                        </div>
+                    </ProjectLink>
+                    <WorkLinks project={project}/>
+                </article>)}
         </div>
     </section>;
 }
@@ -95,7 +117,11 @@ function Archive() {
         </div>
         <div aria-live="polite" className="micro">{results.length} {results.length === 1 ? 'project' : 'projects'}</div>
         {results.map(p => <ProjectLink project={p} key={p.id} className="project-row">
-            <div><h3>{p.title}</h3><p>{p.subtitle}</p></div><ArrowUpRight/>
+            <div>
+                <h3>{p.title} <span className="project-status micro">{p.status}</span></h3>
+                <p>{p.subtitle}</p>
+            </div>
+            <ArrowUpRight/>
         </ProjectLink>)}
         {results.length === 0 && <button className="arrow-link" onClick={() => filter('', 'All')}>Reset filters <ArrowRight/></button>}
     </div>;

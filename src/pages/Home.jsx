@@ -5,6 +5,7 @@ import { IDENTITY as me } from '../motionlab/data';
 import { projects } from '../data/portfolio';
 import ProjectPage from './ProjectPage';
 import Services from '../components/Services';
+import FAQ from '../components/FAQ';
 import InquiryForm, { feedback } from '../components/InquiryForm';
 import { Recommendations } from '../components/Evidence';
 import { engagement } from '../services/analytics';
@@ -52,7 +53,11 @@ function Navigation() {
             <button className="mobile-menu" aria-label="Navigation menu" aria-expanded={open}
                 aria-controls="nav-items" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
             <div className="nav-items" id="nav-items" data-open={open} onClick={() => setOpen(false)}>
-                <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#demos">Demos</a><a href="/#about">About</a>
+                <a href="/#work">Work</a>
+                <a href="/#services">Services</a>
+                <a href="/#demos">Demos</a>
+                <a href="/#about">About</a>
+                <a href="/#faq">FAQ</a>
             </div>
             <div className="nav-actions">
                 <a className="github" href={me.github} aria-label="GitHub profile"><Github size={20}/></a>
@@ -152,7 +157,6 @@ export default function Home({project}) {
                     <EngineeringStack onExplore={explore}/>
                 </header>
                 <SelectedWork/>
-                <Recommendations onFeedback={() => setTopic(feedback)}/>
                 <Services active={active} setActive={setActive} onInquire={setTopic}/>
                 <ProjectDemos/>
                 <EngineeringNotes/>
@@ -166,6 +170,8 @@ export default function Home({project}) {
                         <a className="arrow-link" href={me.cv}>View résumé <ArrowUpRight/></a>
                     </div>
                 </section>
+                <Recommendations onFeedback={() => setTopic(feedback)}/>
+                <FAQ onInquire={setTopic}/>
             </main>}
             <Contact project={project} topic={topic} setTopic={setTopic}/>
             {!project && <ProjectOverlays/>}

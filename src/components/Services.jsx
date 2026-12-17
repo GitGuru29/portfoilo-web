@@ -41,6 +41,27 @@ export const services = [
     },
 ];
 
+const processSteps = [
+    ['Discovery', 'We talk through who will use the product and what they need to do.'],
+    ['Planning', 'We agree on the first release, the budget and the milestones.'],
+    ['Development', 'I build one working feature at a time and share it for feedback.'],
+    ['Testing', 'I check the main tasks and edge cases on the devices you use.'],
+    ['Deployment', 'I help launch the product and show your team how to run it.'],
+];
+
+function Process() {
+    return <div className="process" id="process">
+        <h3 id="process-heading">How I work</h3>
+        <ol aria-labelledby="process-heading">
+            {processSteps.map(([title, description], index) => <li key={title}>
+                <span className="micro" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <h4>{title}</h4>
+                <p>{description}</p>
+            </li>)}
+        </ol>
+    </div>;
+}
+
 export default function Services({ active, setActive, onInquire }) {
     const service = services[active];
     const project = projects.find(p => p.id === service.project);
@@ -66,5 +87,6 @@ export default function Services({ active, setActive, onInquire }) {
                 </div>
             </div>
         </div>
+        <Process/>
     </section>;
 }

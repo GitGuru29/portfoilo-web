@@ -12,7 +12,8 @@ function screenshot(filename, alt, width, height, thumbnailWidth = 560) {
 
 const featured = [
     {
-        id: 'archtitan', title: 'ArchTitan OS', year: '2024–2026',
+        id: 'archtitan', title: 'ArchTitan OS', year: '2024–2026', status: 'Stable build',
+        spotlight: 'I led development of this Arch Linux distribution. I wrote its C++ resource manager and used Btrfs snapshots so a failed update doesn’t cost you a working desktop.',
         category: 'Operating system', areas: ['Systems'],
         subtitle: 'A custom Linux desktop that can recover from a broken update.',
         stack: ['C++20', 'Arch Linux', 'Qt / QML', 'Wayland', 'Btrfs'],
@@ -29,7 +30,7 @@ const featured = [
         ],
     },
     {
-        id: 'aerolang', title: 'AeroLang', year: '2025–2026',
+        id: 'aerolang', title: 'AeroLang', year: '2025–2026', status: 'Experimental',
         category: 'Web platform & compiler', areas: ['Frontend', 'Systems', 'Mobile'],
         subtitle: 'An Android programming language with a browser playground.',
         stack: ['Next.js', 'TypeScript', 'React', 'C++', 'Android NDK'],
@@ -43,7 +44,7 @@ const featured = [
         ],
     },
     {
-        id: 'aerodrop', title: 'AeroDrop', year: '2026',
+        id: 'aerodrop', title: 'AeroDrop', year: '2026', status: 'Android → Mac tested',
         category: 'Mobile & desktop', areas: ['Mobile', 'Systems'],
         subtitle: 'Direct file transfers from Android to macOS over local Wi-Fi.',
         stack: ['Kotlin', 'Jetpack Compose', 'Swift', 'Bonjour', 'TLS 1.3'],
@@ -56,7 +57,7 @@ const featured = [
         ],
     },
     {
-        id: 'coreai', title: 'CoreAI', year: '2026',
+        id: 'coreai', title: 'CoreAI', year: '2026', status: 'Source available',
         category: 'Backend & AI', areas: ['Backend', 'Mobile'],
         subtitle: 'A local AI service with a native Mac client for chat and code review.',
         stack: ['Python', 'FastAPI', 'Ollama', 'SwiftUI', 'Server-sent events'],
@@ -71,7 +72,7 @@ const featured = [
 
 const additions = [
     {
-        id: 'titanshare', title: 'TitanShare', year: '2025–2026',
+        id: 'titanshare', title: 'TitanShare', year: '2025–2026', status: 'Shipped',
         category: 'Android & Linux', areas: ['Mobile', 'Systems'], demo: true,
         subtitle: 'An Android remote for Linux with a touchpad, keyboard, and local file sharing.',
         description: 'I built both sides of TitanShare so I can control my Linux desktop from my Android phone. The Kotlin app finds the computer on the local network. A C++ service handles input, volume controls, and file transfers.',
@@ -84,7 +85,7 @@ const additions = [
         ],
     },
     {
-        id: 'registration', demo: true, title: 'English Class Registration', year: '2026', areas: ['Frontend', 'Backend'],
+        id: 'registration', demo: true, title: 'English Class Registration', year: '2026', areas: ['Frontend', 'Backend'], status: 'Demo available',
         subtitle: 'A mobile registration form and a private teacher dashboard.',
         description: 'I built a form for parents to register a child for English classes. The public flow collects only a name and contact number. A separate dashboard uses Supabase authentication and administrator permissions to restrict access to registrations.',
         sections: [
@@ -94,7 +95,7 @@ const additions = [
         stack: ['React', 'TypeScript', 'Supabase', 'Vite'], repos: [['Source code', 'english-registraition']],
     },
     {
-        id: 'repopulse', title: 'RepoPulse AI', year: '2026', areas: ['Backend', 'Frontend'],
+        id: 'repopulse', title: 'RepoPulse AI', year: '2026', areas: ['Backend', 'Frontend'], status: 'Released',
         subtitle: 'Repository health reports delivered inside GitHub pull requests.',
         description: 'I built a GitHub Action that summarizes repository health for reviewers. It looks at dependencies, issue history, and the distribution of contributions, then posts a Markdown report in the pull request. The project also includes a CLI and a web dashboard.',
         sections: [
@@ -104,7 +105,7 @@ const additions = [
         stack: ['TypeScript', 'GitHub Actions', 'Node.js'], repos: [['Source code', 'RepoPulse-AI']],
     },
     {
-        id: 'belidi', title: 'Belidi Fashion Store', year: '2026', areas: ['Mobile'],
+        id: 'belidi', title: 'Belidi Fashion Store', year: '2026', areas: ['Mobile'], status: 'Source available',
         subtitle: 'A mobile storefront for browsing a clothing catalog.',
         description: 'I developed a shopping app in Flutter, connecting the product browsing screens to backend services through REST APIs and Firebase.',
         sections: [
@@ -131,7 +132,7 @@ const archiveDetails = {
         sections: [['Checking at install time', 'A package manager hook inspects installed binaries for graphics libraries such as Vulkan or OpenGL. It records candidates in a registry for the launcher. Detection runs when packages change, so it doesn’t need a permanent background process.']],
     },
     neonmonitor: {
-        areas: ['Systems'], repo: 'NeonMonitor',
+        areas: ['Systems'], repo: 'NeonMonitor', status: 'Released',
         sections: [['Turning counters into CPU usage', 'Linux reports cumulative CPU time in /proc/stat. I compare successive samples to calculate how much of the interval was spent working or idle. The underlying collector can also feed a graphical frontend.']],
     },
     gamemodex: {
@@ -154,7 +155,8 @@ export const projects = [
     ...featured, ...additions,
     ...PROJECTS.filter(p => !legacyProjectIds.has(p.id) && ![...featured, ...additions].some(item => item.id === p.id)).map(p => {
         const { repo, ...details } = archiveDetails[p.id] ?? { areas: [] };
-        return { ...p, ...details, repos: repo ? [['Source code', repo]] : [] };
+        const status = p.status[0] + p.status.slice(1).toLowerCase();
+        return { ...p, status, ...details, repos: repo ? [['Source code', repo]] : [] };
     }),
 ];
 export const sourceUrl = repo => IDENTITY.github + '/' + repo;
