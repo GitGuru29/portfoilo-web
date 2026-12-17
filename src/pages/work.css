@@ -1,0 +1,72 @@
+.services-layout { display:grid; grid-template-columns: .94fr 1.06fr; gap:7%; margin-top:42px; }
+.service-list button {
+    display:flex; align-items:center; gap:16px; padding:23px 0; width:100%; text-align:left;
+    font-weight:500; font-size:clamp(18px,1.6vw,24px); letter-spacing:-.04em;
+    border-bottom:1px solid var(--line);
+}
+.service-list button:first-child { border-top:1px solid var(--line); }
+.service-list svg { flex:none; stroke-width:1.65; width:22px; }
+.service-list svg:last-child { margin-left:auto; opacity:0; }
+.service-list [aria-pressed=true] { color:var(--blue); }
+.service-list :is([aria-pressed=true],:hover) svg:last-child { opacity:1; }
+#service-detail { align-self:center; }
+#service-detail p { margin:16px 0; font-size:clamp(16px,1.3vw,19px); }
+.proof-link { display:block; border-left:3px solid #9fb5ff; padding:1px 0 1px 18px; margin-block:26px; }
+.proof-link strong { display:flex; align-items:center; gap:8px; font-weight:600; }
+.proof-link span { display:block; margin-top:4px; color:var(--muted); font-size:15px; }
+.proof-link:hover { border-color:var(--blue); }
+.portfolio .project-page { max-width:1060px; }
+.project-tools,.related-project { display:flex; justify-content:space-between; align-items:center; padding:32px 0; }
+.project-tools { border-bottom:1px solid var(--line); }
+.share-project { position:relative; }
+.share-project input { position:absolute; right:0; top:100%; padding:10px; width:min(75vw,370px); background:white; border:1px solid var(--line); }
+.project-intro { padding:clamp(40px,5vw,80px) 0; }
+.project-intro .micro { color:var(--blue); }
+.project-intro h1 { font-size:clamp(44px,7vw,100px); letter-spacing:-.07em; margin:.25em 0 .28em -.045em; line-height:1.03; overflow-wrap:anywhere; }
+.project-intro p { font-size:clamp(20px,2.1vw,30px); max-width:33em; line-height:1.38; letter-spacing:-.04em; }
+.project-page .case-links { margin-bottom:0; }
+.walkthrough { scroll-margin-top: calc(var(--nav) + var(--ml-banner-h, 0px) + 20px); margin:0 0 45px; }
+.walkthrough video { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:20px; background:#101425; }
+.walkthrough figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:16px; font-size:14px; color:var(--muted); }
+.walkthrough details { max-width:48%; }
+.walkthrough summary { color:var(--ink); font-weight:500; cursor:pointer; }
+.walkthrough ol { list-style:decimal; margin:12px 0 0 20px; }
+.walkthrough li { margin-top:8px; }
+.project-body { display:grid; grid-template-columns:1fr 2.6fr; gap:7%; padding:58px 0 78px; border-top:1px solid var(--line); }
+.project-body aside h2 { font-size:20px; letter-spacing:-.035em; }
+.project-body ul { display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-top:18px; }
+.project-body li { border:1px solid var(--line); padding:6px 13px; border-radius:30px; font-size:14px; }
+.project-body article { min-width:0; }
+.project-body article h2 { font-size:clamp(24px,2vw,30px); letter-spacing:-.045em; }
+.project-body article :is(div,.project-inquiry) { margin-top:36px; }
+.project-body p { font-size:clamp(17px,1.4vw,20px); margin-top:14px; }
+.portfolio .project-inquiry { color:var(--blue); }
+.project-body .screens { align-items:center; }
+.related-project { border-top:1px solid var(--line); gap:20px; padding-block:40px 60px; }
+.related-project h2 { margin-top:10px; }
+.related-project svg { flex:none; }
+@media(max-width:950px) {
+    .services-layout { gap:5%; }
+    .service-list button { gap:10px; }
+    .project-body { grid-template-columns:1fr 3fr; gap:5%; }
+}
+@media(max-width:760px) {
+    .services-layout,.project-body { grid-template-columns:1fr; gap:32px; }
+    .services-layout { margin-top:26px; }
+    .service-list button { padding:13px 0; font-size:16px; }
+    .service-list svg { width:19px; }
+    .project-intro h1 { font-size:clamp(36px,9.5vw,58px); }
+    .project-tools { padding:20px 0; }
+    .project-tools .arrow-link { font-size:14px; gap:6px; }
+    .project-page .case-links { gap:6px; }
+    .project-page .btn { font-size:13px; padding:0 12px; gap:6px; }
+    .project-body { padding:34px 0 45px; }
+    .project-body aside { order:2; }
+    .project-body li { font-size:13px; }
+    .walkthrough { margin-bottom:28px; }
+    .walkthrough video { border-radius:10px; }
+    .walkthrough figcaption { flex-direction:column; gap:8px; font-size:13px; }
+    .walkthrough details { max-width:100%; }
+}
+.demo-links { display:flex; flex-direction:column; gap:12px; flex:none; }
+.demo-links a:last-child { color:var(--muted); }

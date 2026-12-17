@@ -6,6 +6,7 @@ import './index.css';
 import './motionlab/motionlab.css';
 import './pages/portfolio.css';
 import './pages/demos.css';
+import './pages/work.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>

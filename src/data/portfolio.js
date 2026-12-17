@@ -1,27 +1,8 @@
-import { IDENTITY, PROJECTS } from '../motionlab/data';
+import { IDENTITY, PROJECTS } from '../motionlab/data.js';
 
-export const disciplines = [
-    {
-        label: 'Frontend', title: 'Web interfaces',
-        text: 'I design and build responsive interfaces in React and TypeScript. For AeroLang, I put the language reference, examples, and an interactive editor in one place so developers can try the syntax before installing a toolchain.',
-        projects: ['aerolang', 'registration', 'repopulse'],
-    },
-    {
-        label: 'Mobile', title: 'Mobile & desktop apps',
-        text: 'I build native apps in Kotlin and Swift, and cross-platform apps with Flutter. With AeroDrop, I wrote both clients so an Android phone can discover a nearby Mac and send it files over Wi-Fi.',
-        projects: ['titanshare', 'aerodrop', 'belidi'],
-    },
-    {
-        label: 'Backend', title: 'APIs, data & AI',
-        text: 'I build services that connect apps to databases and local AI models. In CoreAI, a Python API streams partial responses to a Mac app so the reader can start seeing an answer while the model is still generating it.',
-        projects: ['coreai', 'market-regime-intelligence', 'registration'],
-    },
-    {
-        label: 'Systems', title: 'Operating systems & compilers',
-        text: 'I work in C++ on the parts of a product that run beneath the interface. My projects include a resource manager for Linux, a compiler for Android apps, and a service that turns a phone into a remote keyboard.',
-        projects: ['archtitan', 'aerolang', 'titanshare'],
-    },
-];
+export const disciplines = ['Frontend', 'Mobile', 'Backend', 'Systems'].map(label => ({ label }));
+
+export const projectPath = project => '/projects/' + project.id + '/';
 
 const featured = [
     {
@@ -107,25 +88,55 @@ const additions = [
         id: 'repopulse', title: 'RepoPulse AI', year: '2026', areas: ['Backend', 'Frontend'],
         subtitle: 'Repository health reports delivered inside GitHub pull requests.',
         description: 'I built a GitHub Action that summarizes repository health for reviewers. It looks at dependencies, issue history, and the distribution of contributions, then posts a Markdown report in the pull request. The project also includes a CLI and a web dashboard.',
+        sections: [
+            ['Keeping the review in GitHub', 'The action runs on pull requests and publishes its findings in the discussion. A reviewer can see whether maintenance is concentrated among a few contributors without opening a separate dashboard.'],
+            ['Handling slow responses', 'The analyzer sets request timeouts, retries with increasing delays, and reuses recent results from a short-lived cache. That keeps repeated checks from doing the same network work every time.'],
+        ],
         stack: ['TypeScript', 'GitHub Actions', 'Node.js'], repos: [['Source code', 'RepoPulse-AI']],
     },
     {
         id: 'belidi', title: 'Belidi Fashion Store', year: '2026', areas: ['Mobile'],
         subtitle: 'A mobile storefront for browsing a clothing catalog.',
         description: 'I developed a shopping app in Flutter, connecting the product browsing screens to backend services through REST APIs and Firebase.',
+        sections: [
+            ['From catalog to phone', 'The catalog lives behind an API. The Flutter app requests the product data and presents it in a mobile browsing flow. This lets the store change the merchandise it shows without rebuilding the app.'],
+        ],
         stack: ['Flutter', 'Dart', 'REST APIs', 'Firebase'], repos: [['Source code', 'fashion-store']],
     },
 ];
 
 // Preserve the existing archive, using only project-specific source links.
 const archiveDetails = {
-    aegislayer: { areas: ['Mobile'], repo: 'AegisLayer' },
-    'market-regime-intelligence': { areas: ['Backend'] },
-    autogpuswitcher: { areas: ['Systems'], repo: 'AutoGpuSwitcher' },
-    neonmonitor: { areas: ['Systems'] },
-    gamemodex: { areas: ['Mobile'] },
-    lankasmartmart: { areas: ['Mobile'], repo: 'LankaSmartMart' },
-    'gesture-interaction-system': { areas: ['Mobile'] },
+    aegislayer: {
+        areas: ['Mobile'], repo: 'AegisLayer', category: 'On-device AI',
+        sections: [['Learning on the phone', 'The service reacts to Android system events and updates a local model of usage patterns. Decisions about settings stay on the device, so the app can keep working offline.']],
+    },
+    'market-regime-intelligence': {
+        areas: ['Backend'], category: 'Data engineering',
+        sections: [['Comparing market conditions', 'I use momentum, volatility, and trend strength to distinguish a trend from a range or a sudden shock. Labeling the data first lets me compare how the same rule behaves across different conditions in historical tests.']],
+    },
+    autogpuswitcher: {
+        areas: ['Systems'], repo: 'AutoGpuSwitcher',
+        subtitle: 'Identifying graphics-intensive applications on hybrid GPU laptops.',
+        description: 'I built a detection pipeline for Arch Linux to identify apps likely to benefit from a dedicated GPU. The goal is to avoid editing each launcher by hand.',
+        sections: [['Checking at install time', 'A package manager hook inspects installed binaries for graphics libraries such as Vulkan or OpenGL. It records candidates in a registry for the launcher. Detection runs when packages change, so it doesn’t need a permanent background process.']],
+    },
+    neonmonitor: {
+        areas: ['Systems'], repo: 'NeonMonitor',
+        sections: [['Turning counters into CPU usage', 'Linux reports cumulative CPU time in /proc/stat. I compare successive samples to calculate how much of the interval was spent working or idle. The underlying collector can also feed a graphical frontend.']],
+    },
+    gamemodex: {
+        areas: ['Mobile'],
+        sections: [['Showing controls at the right time', 'The service checks which app is in the foreground. When a game is active, it uses Android’s WindowManager to place the controls above the running app so the player can make adjustments without leaving the game.']],
+    },
+    lankasmartmart: {
+        areas: ['Mobile'], repo: 'LankaSmartMart',
+        sections: [['Reducing form entry', 'I integrated on-device text recognition with ML Kit so the app can read card details from a camera image. The location flow uses the Maps SDK alongside the Compose interface.']],
+    },
+    'gesture-interaction-system': {
+        areas: ['Mobile'],
+        sections: [['Two ways to control playback', 'I experimented with a proximity sensor for simple near-or-far input and CameraX for gestures. Both paths feed media controls through Android’s MediaSession interface.']],
+    },
 };
 // Earlier versions linked to separate entries for the same product.
 export const legacyProjectIds = new Map([['bybridge', 'titanshare'], ['titanshare-android', 'titanshare']]);
@@ -133,8 +144,8 @@ export const selectedWork = featured;
 export const projects = [
     ...featured, ...additions,
     ...PROJECTS.filter(p => !legacyProjectIds.has(p.id) && ![...featured, ...additions].some(item => item.id === p.id)).map(p => {
-        const { areas, repo, images } = archiveDetails[p.id] ?? { areas: [] };
-        return { ...p, areas, images, repos: repo ? [['Source code', repo]] : [] };
+        const { repo, ...details } = archiveDetails[p.id] ?? { areas: [] };
+        return { ...p, ...details, repos: repo ? [['Source code', repo]] : [] };
     }),
 ];
 export const sourceUrl = repo => IDENTITY.github + '/' + repo;

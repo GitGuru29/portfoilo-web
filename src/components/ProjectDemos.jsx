@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check, RotateCcw, Users } from 'lucide-react';
-import { projects } from '../data/portfolio';
+import { projectPath, projects } from '../data/portfolio';
 import { ProjectLink } from './ProjectShowcase';
 import TitanShareDemo from './TitanShareDemo';
 
@@ -85,7 +85,10 @@ export default function ProjectDemos() {
                 <h3>{title}</h3>
                 <p>{text}</p>
             </div>
-            <ProjectLink project={project} className="arrow-link">About {project.title}<ArrowUpRight/></ProjectLink>
+            <div className="demo-links">
+                <ProjectLink project={project} className="arrow-link">About {project.title}<ArrowUpRight/></ProjectLink>
+                <a href={projectPath(project) + '#walkthrough'} className="arrow-link">Watch walkthrough <ArrowUpRight/></a>
+            </div>
         </div>
     </section>;
 }

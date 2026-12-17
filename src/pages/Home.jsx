@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Github, Menu, X } from 'lucide-react';
 import MaintenanceControlModal from '../motionlab/MaintenanceControlModal';
 import { IDENTITY as me } from '../motionlab/data';
-import { disciplines, projects } from '../data/portfolio';
+import { projects } from '../data/portfolio';
+import ProjectPage from './ProjectPage';
+import Services from '../components/Services';
 import EngineeringStack from '../components/EngineeringStack';
 import ProjectDemos from '../components/ProjectDemos';
 import { EngineeringNotes, ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
@@ -12,13 +14,13 @@ function Navigation() {
     return <nav className="site-nav" aria-label="Main" onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
         <div className="wrap nav-content">
-            <a className="brand" href="#top" onClick={() => setOpen(false)}>
+            <a className="brand" href="/#top" onClick={() => setOpen(false)}>
                 <span className="avatar"><img src="/work/avatar.webp" alt=""/></span>Siluna Dangalla
             </a>
             <button className="mobile-menu" aria-label="Navigation menu" aria-expanded={open}
                 aria-controls="nav-items" onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
             <div className="nav-items" id="nav-items" data-open={open} onClick={() => setOpen(false)}>
-                <a href="#work">Work</a><a href="#demos">Demos</a><a href="#expertise">Expertise</a><a href="#about">About</a>
+                <a href="/#work">Work</a><a href="/#services">Services</a><a href="/#demos">Demos</a><a href="/#about">About</a>
             </div>
             <div className="nav-actions">
                 <a className="github" href={me.github} aria-label="GitHub profile"><Github size={20}/></a>
@@ -26,28 +28,6 @@ function Navigation() {
             </div>
         </div>
     </nav>;
-}
-
-function Expertise({active, setActive}) {
-    return <section id="expertise" className="block-section" aria-label="Expertise">
-        <h2>Expertise</h2>
-        <div className="expertise-layout">
-            <div className="disciplines" role="group" aria-label="Engineering specialties">
-                {disciplines.map(({label},i) => <button key={label} aria-pressed={active === i}
-                    aria-controls="examples" onClick={() => setActive(i)}>
-                    <span className="micro">0{i+1}</span> {label} <ArrowUpRight/>
-                </button>)}
-            </div>
-            <div id="examples" aria-live="polite">
-                <h3>{disciplines[active].title}</h3>
-                <p>{disciplines[active].text}</p>
-                {disciplines[active].projects.map(id => {
-                    const project = projects.find(p => p.id === id);
-                    return <ProjectLink project={project} key={id} className="example-link">{project.title}<ArrowUpRight/></ProjectLink>;
-                })}
-            </div>
-        </div>
-    </section>;
 }
 
 function Contact() {
@@ -85,12 +65,12 @@ function Contact() {
     </footer>;
 }
 
-export default function Home() {
+export default function Home({project}) {
     const [active, setActive] = useState(0);
     const explore = index => {
         setActive(index);
-        const section = document.getElementById('expertise');
-        section.querySelectorAll('.disciplines button')[index].focus({ preventScroll: true });
+        const section = document.getElementById('services');
+        section.querySelectorAll('.service-list button')[index].focus({ preventScroll: true });
         section.scrollIntoView();
     };
     const [adminOpen, setAdminOpen] = useState(() => {
@@ -117,7 +97,7 @@ export default function Home() {
     return <>
         <div className="portfolio" id="top">
             <Navigation/>
-            <main className="wrap">
+            {project ? <ProjectPage project={project}/> : <main className="wrap">
                 <header className="hero">
                     <div className="intro">
                         <a className="availability" href="#contact"><i/>Available for work</a>
@@ -131,8 +111,8 @@ export default function Home() {
                     <EngineeringStack onExplore={explore}/>
                 </header>
                 <SelectedWork/>
+                <Services active={active} setActive={setActive}/>
                 <ProjectDemos/>
-                <Expertise active={active} setActive={setActive}/>
                 <EngineeringNotes/>
                 <section id="about" className="block-section">
                     <img src="/work/siluna.webp" loading="lazy" alt="Siluna Dangalla"/>
@@ -144,9 +124,9 @@ export default function Home() {
                         <a className="arrow-link" href={me.cv}>View résumé <ArrowUpRight/></a>
                     </div>
                 </section>
-            </main>
+            </main>}
             <Contact/>
-            <ProjectOverlays/>
+            {!project && <ProjectOverlays/>}
         </div>
         <MaintenanceControlModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
     </>;

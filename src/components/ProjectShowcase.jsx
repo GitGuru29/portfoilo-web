@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Search, X } from 'lucide-react';
-import { disciplines, legacyProjectIds, projects, selectedWork, sourceUrl } from '../data/portfolio';
+import React, { useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Github, Search, X } from 'lucide-react';
+import { disciplines, projectPath, projects, selectedWork, sourceUrl } from '../data/portfolio';
+import { tours } from '../data/tours';
 import { notes } from '../data/engineeringNotes';
 
-export function ProjectLink({ project, fromArchive = false, ...props }) {
-    return <Link to={'/project/' + project.id} state={{ overlay: true, fromArchive }} {...props}/>;
+export function ProjectLink({ project, ...props }) {
+    return <a href={projectPath(project)} {...props}/>;
 }
 
 function CoreArt() {
@@ -53,6 +54,7 @@ export function SelectedWork() {
                     </div>
                 </ProjectLink>
                 <div className="work-links">
+                    {tours[project.id] && <a href={projectPath(project) + '#walkthrough'}>Watch walkthrough <ArrowUpRight size={15}/></a>}
                     {project.website && <a href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={15}/></a>}
                     {project.repos.map(([label, repo]) => <a key={repo} href={sourceUrl(repo)} target="_blank" rel="noreferrer">
                         <Github size={15}/>{label}
@@ -63,32 +65,17 @@ export function SelectedWork() {
     </section>;
 }
 
-function CaseStudy({project}) {
-    return <article className="case-study">
-        <span className="micro">{project.category || project.areas.join(' / ')} &nbsp;·&nbsp; {project.year}</span>
-        <h2 id="case-title">{project.title}</h2>
-        <p>{project.description}</p>
-        <div className="case-links">
-            {project.demo && <a className="btn primary" href={'#demo-' + project.id}>Try the demo <ArrowRight/></a>}
-            {project.website && <a className="btn primary" href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight/></a>}
-            {project.repos.map(([label, repo]) => <a key={repo} className="btn secondary" href={sourceUrl(repo)} target="_blank" rel="noreferrer">
-                <Github/>{label}
-            </a>)}
-        </div>
-        {project.images && <div className={'screens ' + project.id}>
-            {project.images.map(([src,alt]) => <a key={src} href={src} target="_blank" rel="noreferrer">
-                <img src={src} alt={alt}/>
-            </a>)}
-        </div>}
-        {project.sections?.map(([heading,body]) => <div key={heading}><h3>{heading}</h3><p>{body}</p></div>)}
-        <h3>Built with</h3>
-        <p>{project.stack.join(' · ')}</p>
-    </article>;
-}
-
 function Archive() {
-    const [query, setQuery] = useState('');
-    const [area, setArea] = useState('All');
+    const [params, update] = useSearchParams();
+    const { state } = useLocation();
+    const query = params.get('q') || '';
+    const area = params.get('area') || 'All';
+    const filter = (q, group) => {
+        const next = new URLSearchParams();
+        if (q) next.set('q', q);
+        if (group !== 'All') next.set('area', group);
+        update(next, { replace:true, state });
+    };
     const results = projects.filter(p => (area === 'All' || p.areas.includes(area)) &&
         [p.title, p.subtitle, ...p.stack, ...p.areas].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
     return <div className="archive">
@@ -96,21 +83,21 @@ function Archive() {
         <label className="project-search">
             <Search size={19}/>
             <input type="search" placeholder="Search by project or technology" aria-label="Search by project or technology"
-                value={query} onChange={e => setQuery(e.target.value)}/>
+                value={query} onChange={e => filter(e.target.value, area)}/>
         </label>
         <div className="filters" role="group" aria-label="Filter by expertise">
             {['All', ...disciplines.map(item => item.label)].map(name =>
-                <button key={name} aria-pressed={area === name} onClick={() => setArea(name)}>{name}</button>)}
+                <button key={name} aria-pressed={area === name} onClick={() => filter(query, name)}>{name}</button>)}
         </div>
         <div aria-live="polite" className="micro">{results.length} {results.length === 1 ? 'project' : 'projects'}</div>
-        {results.map(p => <ProjectLink project={p} fromArchive key={p.id} className="project-row">
+        {results.map(p => <ProjectLink project={p} key={p.id} className="project-row">
             <div><h3>{p.title}</h3><p>{p.subtitle}</p></div><ArrowUpRight/>
         </ProjectLink>)}
-        {results.length === 0 && <button className="arrow-link" onClick={() => {setArea('All'); setQuery('');}}>Reset filters <ArrowRight/></button>}
+        {results.length === 0 && <button className="arrow-link" onClick={() => filter('', 'All')}>Reset filters <ArrowRight/></button>}
     </div>;
 }
 
-function Overlay({children, close, back, titleId}) {
+function Overlay({children, close, titleId}) {
     const ref = useRef(null);
     useEffect(() => {
         const el = ref.current;
@@ -122,7 +109,6 @@ function Overlay({children, close, back, titleId}) {
         onClick={event => { if (event.target === ref.current) close(); }}>
         <div className="overlay-inner">
             <div className="overlay-bar">
-                {back && <button className="arrow-link" onClick={back}><ArrowLeft/>All projects</button>}
                 <button aria-label="Close" className="dismiss" onClick={close}><X size={20}/></button>
             </div>
             {children}
@@ -157,16 +143,10 @@ function Note({note}) {
 export function ProjectOverlays() {
     const { pathname, state } = useLocation();
     const navigate = useNavigate();
-    const id = pathname.match(/^\/project\/([^/]+)$/)?.[1];
-    const project = projects.find(p => p.id === (legacyProjectIds.get(id) ?? id));
     const note = notes.find(n => '/notes/' + n.id === pathname);
-    const fromArchive = project && state?.fromArchive;
     const close = () => state?.overlay ? navigate(-1) : navigate('/', {replace:true});
     return <>
         {note && <Overlay close={close} titleId="note-title"><Note note={note}/></Overlay>}
-        {(pathname === '/projects' || fromArchive) && <Overlay close={close} titleId="overlay-title"><Archive/></Overlay>}
-        {project && <Overlay close={close} titleId="case-title" back={fromArchive ? close : null}>
-            <CaseStudy project={project}/>
-        </Overlay>}
+        {pathname === '/projects' && <Overlay close={close} titleId="overlay-title"><Archive/></Overlay>}
     </>;
 }
