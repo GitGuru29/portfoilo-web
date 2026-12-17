@@ -69,6 +69,30 @@ export function MaskedLine({ children, className = '', delay = 0, direction = 'l
    ───────────────────────────────────────────────────────────── */
 const DISMISS_KEY = 'siluna_maintenance_banner_dismissed_ver';
 
+function formatCountdown(targetIso, nowMs) {
+    if (!targetIso) return null;
+    const targetMs = new Date(targetIso).getTime();
+    if (Number.isNaN(targetMs)) return null;
+
+    const diff = targetMs - nowMs;
+    if (diff <= 0) {
+        return { expired: true, text: '00:00:00' };
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const clock = `${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    return {
+        expired: false,
+        text: days > 0 ? `${days}D ${clock}` : clock,
+    };
+}
+
 export function MaintenanceBanner() {
     const barRef = useRef(null);
     const [bannerState, setBannerState] = useState({
@@ -76,8 +100,10 @@ export function MaintenanceBanner() {
         badge: MAINTENANCE_CONFIG.badge,
         headline: MAINTENANCE_CONFIG.headline,
         message: MAINTENANCE_CONFIG.message,
+        targetIso: MAINTENANCE_CONFIG.targetIso,
         updatedAt: 'init',
     });
+    const [nowMs, setNowMs] = useState(() => Date.now());
     const [dismissedVer, setDismissedVer] = useState(() => {
         if (typeof window === 'undefined') return '';
         try {
@@ -90,6 +116,15 @@ export function MaintenanceBanner() {
     const isDismissedForCurrentRun =
         Boolean(dismissedVer) && dismissedVer === String(bannerState.updatedAt || 'static');
     const visible = bannerState.active && !isDismissedForCurrentRun;
+    const targetIso = bannerState.targetIso || MAINTENANCE_CONFIG.targetIso;
+    const countdown = formatCountdown(targetIso, nowMs);
+
+    useEffect(() => {
+        if (!visible || !targetIso) return;
+        setNowMs(Date.now());
+        const tick = setInterval(() => setNowMs(Date.now()), 1000);
+        return () => clearInterval(tick);
+    }, [visible, targetIso]);
 
     useEffect(() => {
         let alive = true;
@@ -171,29 +206,50 @@ export function MaintenanceBanner() {
                     transition={{ duration: 0.35, ease: EASE }}
                 >
                     <div className="ml-banner__inner">
-                        <div className="ml-banner__left">
+                        <div className="ml-banner__head">
                             <span className="ml-banner__dot" aria-hidden="true" />
                             <span className="ml-banner__badge ml-mono">
                                 {bannerState.badge || MAINTENANCE_CONFIG.badge}
                             </span>
-                            <p className="ml-banner__msg">
-                                <strong>{bannerState.headline || MAINTENANCE_CONFIG.headline}:</strong>{' '}
-                                <span>{bannerState.message || MAINTENANCE_CONFIG.message}</span>
-                            </p>
                         </div>
 
-                        {MAINTENANCE_CONFIG.allowDismiss && (
-                            <button
-                                type="button"
-                                onClick={handleQuit}
-                                className="ml-banner__quit ml-mono"
-                                aria-label="Dismiss maintenance banner"
-                                data-cursor
-                            >
-                                <span>QUIT</span>
-                                <span aria-hidden="true">×</span>
-                            </button>
-                        )}
+                        <p className="ml-banner__msg">
+                            <strong>{bannerState.headline || MAINTENANCE_CONFIG.headline}:</strong>{' '}
+                            <span>{bannerState.message || MAINTENANCE_CONFIG.message}</span>
+                        </p>
+
+                        <div className="ml-banner__right">
+                            {countdown && (
+                                <div
+                                    className={`ml-banner__timer ml-mono ${countdown.expired ? 'is-due' : ''}`}
+                                    aria-label={countdown.expired ? 'Deploy window reached' : `Time remaining ${countdown.text}`}
+                                >
+                                    <svg className="ml-banner__clock" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.2" opacity="0.65" />
+                                        <path d="M8 4.4V8L10.4 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                    <span className="ml-banner__timer-label">
+                                        {countdown.expired ? 'DEPLOY' : 'FIX IN'}
+                                    </span>
+                                    <span className="ml-banner__timer-val">
+                                        {countdown.expired ? 'ANY SEC' : countdown.text}
+                                    </span>
+                                </div>
+                            )}
+
+                            {MAINTENANCE_CONFIG.allowDismiss && (
+                                <button
+                                    type="button"
+                                    onClick={handleQuit}
+                                    className="ml-banner__quit ml-mono"
+                                    aria-label="Dismiss maintenance banner"
+                                    data-cursor
+                                >
+                                    <span>QUIT</span>
+                                    <span aria-hidden="true">×</span>
+                                </button>
+                            )}
+                        </div>
                     </div>
                 </motion.div>
             )}

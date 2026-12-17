@@ -28,6 +28,9 @@ export const MAINTENANCE_CONFIG = {
     // Operational telemetry status note
     statusNote: 'FIX ETA: MIDNIGHT DEC 17 // HELD BY HOPE',
 
+    // ISO-8601 target timestamp (midnight at end of Dec 17, UTC+05:30 Colombo) for live countdown
+    targetIso: '2026-12-18T00:00:00+05:30',
+
     // Whether visitors can quit/dismiss the banner for their browser session
     allowDismiss: true,
 };

@@ -78,6 +78,7 @@ function parseIssuePayload(issue) {
         headline: custom.headline || MAINTENANCE_CONFIG.headline,
         message: custom.message || MAINTENANCE_CONFIG.message,
         badge: custom.badge || MAINTENANCE_CONFIG.badge,
+        targetIso: custom.targetIso || MAINTENANCE_CONFIG.targetIso,
         issueNumber: issue.number,
         issueUrl: issue.html_url,
         updatedAt: custom.updatedAt || issue.updated_at || String(issue.state),
@@ -85,12 +86,13 @@ function parseIssuePayload(issue) {
     };
 }
 
-function formatIssueBody({ active, headline, message, badge }) {
+function formatIssueBody({ active, headline, message, badge, targetIso }) {
     const payload = {
         active,
         badge: badge || MAINTENANCE_CONFIG.badge,
         headline: headline || MAINTENANCE_CONFIG.headline,
         message: message || MAINTENANCE_CONFIG.message,
+        targetIso: targetIso || MAINTENANCE_CONFIG.targetIso,
         updatedAt: new Date().toISOString(),
     };
     return [
@@ -134,6 +136,7 @@ export async function fetchGlobalMaintenanceState() {
                 headline: MAINTENANCE_CONFIG.headline,
                 message: MAINTENANCE_CONFIG.message,
                 badge: MAINTENANCE_CONFIG.badge,
+                targetIso: MAINTENANCE_CONFIG.targetIso,
                 issueNumber: null,
                 issueUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
                 updatedAt: 'default',
@@ -156,6 +159,7 @@ export async function fetchGlobalMaintenanceState() {
         headline: MAINTENANCE_CONFIG.headline,
         message: MAINTENANCE_CONFIG.message,
         badge: MAINTENANCE_CONFIG.badge,
+        targetIso: MAINTENANCE_CONFIG.targetIso,
         issueNumber: null,
         issueUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
         updatedAt: 'offline',
