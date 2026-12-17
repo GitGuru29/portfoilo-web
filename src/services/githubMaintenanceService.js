@@ -107,53 +107,10 @@ function formatIssueBody({ active, headline, message, badge, targetIso }) {
     ].join('\n');
 }
 
-/**
- * Fetches the authoritative worldwide maintenance state from GitHub Issues.
- * Works anonymously for every visitor worldwide and with token for higher rate limits.
- */
-export async function fetchGlobalMaintenanceState() {
-    const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?labels=${encodeURIComponent(MAINTENANCE_LABEL)}&state=all&per_page=1&sort=updated&direction=desc&_t=${Date.now()}`;
+// Each project is a separate document. Reuse a recent check across visits in this tab.
+export const MAINTENANCE_POLL_MS = 90_000;
 
-    try {
-        const res = await fetch(url, {
-            headers: { Accept: 'application/vnd.github.v3+json', ...(getActiveGitHubToken() ? { Authorization: `Bearer ${getActiveGitHubToken()}` } : {}) },
-            cache: 'no-store',
-        });
-
-        if (res.ok) {
-            const issues = await res.json();
-            if (Array.isArray(issues) && issues.length > 0) {
-                const state = parseIssuePayload(issues[0]);
-                try {
-                    sessionStorage.setItem(BACKUP_STATE_STORAGE_KEY, JSON.stringify(state));
-                } catch {}
-                return state;
-            }
-
-            // Repo is reachable and no maintenance issue exists yet -> use the configured default
-            const fallback = {
-                active: Boolean(MAINTENANCE_CONFIG.enabled),
-                headline: MAINTENANCE_CONFIG.headline,
-                message: MAINTENANCE_CONFIG.message,
-                badge: MAINTENANCE_CONFIG.badge,
-                targetIso: MAINTENANCE_CONFIG.targetIso,
-                issueNumber: null,
-                issueUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
-                updatedAt: 'default',
-                source: 'default',
-            };
-            return fallback;
-        }
-    } catch (err) {
-        console.warn('Global maintenance state fetch failed:', err);
-    }
-
-    // Emergency backup ONLY when network/rate-limit fails
-    try {
-        const cached = sessionStorage.getItem(BACKUP_STATE_STORAGE_KEY);
-        if (cached) return { ...JSON.parse(cached), source: 'cache' };
-    } catch {}
-
+function defaultState() {
     return {
         active: Boolean(MAINTENANCE_CONFIG.enabled),
         headline: MAINTENANCE_CONFIG.headline,
@@ -163,8 +120,59 @@ export async function fetchGlobalMaintenanceState() {
         issueNumber: null,
         issueUrl: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
         updatedAt: 'default',
-        source: 'fallback',
+        source: 'default',
     };
+}
+
+export function maintenanceSnapshot() {
+    try {
+        const cached = JSON.parse(sessionStorage.getItem(BACKUP_STATE_STORAGE_KEY));
+        if (typeof cached?.active === 'boolean') {
+            return cached.updatedAt === 'default'
+                ? { ...defaultState(), nextCheckAt: cached.nextCheckAt }
+                : { ...cached, source: 'cache' };
+        }
+    } catch {}
+    return defaultState();
+}
+
+function rememberState(state, nextCheckAt) {
+    try {
+        sessionStorage.setItem(BACKUP_STATE_STORAGE_KEY, JSON.stringify({ ...state, nextCheckAt }));
+    } catch {}
+    return state;
+}
+
+// A manual refresh in the maintenance panel always requests the latest state.
+export async function fetchGlobalMaintenanceState({ allowCached = false } = {}) {
+    const now = Date.now();
+    const cached = maintenanceSnapshot();
+    if (allowCached && cached.nextCheckAt > now) return cached;
+
+    const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/issues?labels=${encodeURIComponent(MAINTENANCE_LABEL)}&state=all&per_page=1&sort=updated&direction=desc&_t=${now}`;
+    let nextCheckAt = now + MAINTENANCE_POLL_MS;
+    try {
+        const token = getActiveGitHubToken();
+        const res = await fetch(url, {
+            headers: { Accept: 'application/vnd.github.v3+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            cache: 'no-store',
+        });
+        if (res.ok) {
+            const issues = await res.json();
+            const state = issues[0] ? parseIssuePayload(issues[0]) : defaultState();
+            return rememberState(state, nextCheckAt);
+        }
+        if (res.status === 403 || res.status === 429) {
+            const wait = Number(res.headers.get('retry-after')) * 1000;
+            const reset = res.headers.get('x-ratelimit-remaining') === '0'
+                ? Number(res.headers.get('x-ratelimit-reset')) * 1000 : 0;
+            nextCheckAt = Math.max(nextCheckAt, now + (wait || 0), reset || 0);
+        }
+    } catch (err) {
+        console.warn('Global maintenance state fetch failed:', err);
+    }
+    const fallback = cached.source === 'cache' ? cached : { ...cached, source: 'fallback' };
+    return rememberState(fallback, nextCheckAt);
 }
 
 /**
@@ -252,9 +260,7 @@ export async function setGlobalMaintenanceState({ active, headline, message, tok
     }
 
     const nextState = parseIssuePayload(updatedIssue);
-    try {
-        sessionStorage.setItem(BACKUP_STATE_STORAGE_KEY, JSON.stringify(nextState));
-    } catch {}
+    rememberState(nextState, Date.now() + MAINTENANCE_POLL_MS);
 
     window.dispatchEvent(new CustomEvent(MAINTENANCE_EVENT_NAME, { detail: nextState }));
     return nextState;

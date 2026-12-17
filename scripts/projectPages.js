@@ -2,7 +2,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ProjectPage from '../src/pages/ProjectPage.jsx';
 import { projects, projectPath } from '../src/data/portfolio.js';
-import { tours } from '../src/data/tours.js';
 
 const site = 'https://silunadangalla.vercel.app';
 const escapeHTML = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -16,7 +15,7 @@ function projectHtml(template, project) {
     const url = site + projectPath(project);
     const title = escapeHTML(project.title + ' — Siluna Dangalla');
     const description = escapeHTML(project.subtitle);
-    const image = site + (project.images?.[0][0] || (tours[project.id] ? '/tours/' + project.id + '.webp' : '/work/siluna.webp'));
+    const image = site + '/share/' + project.id + '.jpg';
     const data = {
         '@context': 'https://schema.org', '@type': 'SoftwareSourceCode',
         name: project.title, description: project.description, url, image,
@@ -29,6 +28,7 @@ function projectHtml(template, project) {
         .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, '$1' + description)
         .replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g, '$1' + title)
         .replace(/(<meta (?:name|property)="(?:og:image|twitter:image)" content=")[^"]*/g, '$1' + image)
+        .replace(/(<meta (?:name|property)="(?:og:image:alt|twitter:image:alt)" content=")[^"]*/g, '$1' + title)
         .replace(/(<meta property="og:url" content="|<link rel="canonical" href=")[^"]*/g, '$1' + url)
         .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () =>
             '<script type="application/ld+json">' + JSON.stringify(data).replaceAll('<', '\\u003c') + '</script>')

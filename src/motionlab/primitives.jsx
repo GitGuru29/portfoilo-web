@@ -11,7 +11,7 @@ import {
     MAINTENANCE_CONFIG,
     MAINTENANCE_EVENT_NAME,
 } from '../data/maintenanceConfig';
-import { fetchGlobalMaintenanceState } from '../services/githubMaintenanceService';
+import { fetchGlobalMaintenanceState, maintenanceSnapshot, MAINTENANCE_POLL_MS } from '../services/githubMaintenanceService';
 
 export const EASE = [0.16, 1, 0.3, 1];
 
@@ -95,14 +95,7 @@ function formatCountdown(targetIso, nowMs) {
 
 export function MaintenanceBanner() {
     const barRef = useRef(null);
-    const [bannerState, setBannerState] = useState({
-        active: Boolean(MAINTENANCE_CONFIG.enabled),
-        badge: MAINTENANCE_CONFIG.badge,
-        headline: MAINTENANCE_CONFIG.headline,
-        message: MAINTENANCE_CONFIG.message,
-        targetIso: MAINTENANCE_CONFIG.targetIso,
-        updatedAt: 'default',
-    });
+    const [bannerState, setBannerState] = useState(maintenanceSnapshot);
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [dismissedVer, setDismissedVer] = useState(() => {
         if (typeof window === 'undefined') return '';
@@ -130,7 +123,8 @@ export function MaintenanceBanner() {
         let alive = true;
 
         const pullRemote = async () => {
-            const remote = await fetchGlobalMaintenanceState();
+            if (document.visibilityState === 'hidden') return;
+            const remote = await fetchGlobalMaintenanceState({ allowCached: true });
             if (!alive || !remote) return;
             setBannerState(remote);
         };
@@ -155,7 +149,7 @@ export function MaintenanceBanner() {
 
         window.addEventListener(MAINTENANCE_EVENT_NAME, onLocalEvent);
         document.addEventListener('visibilitychange', onVisibility);
-        const timer = setInterval(pullRemote, 45000);
+        const timer = setInterval(pullRemote, MAINTENANCE_POLL_MS);
 
         return () => {
             alive = false;

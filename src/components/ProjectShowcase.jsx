@@ -54,7 +54,9 @@ export function SelectedWork() {
                     </div>
                 </ProjectLink>
                 <div className="work-links">
-                    {tours[project.id] && <a href={projectPath(project) + '#walkthrough'}>Watch walkthrough <ArrowUpRight size={15}/></a>}
+                    {tours[project.id]
+                        ? <a href={projectPath(project) + '#walkthrough'}>Watch walkthrough <ArrowUpRight size={15}/></a>
+                        : <a href={projectPath(project) + '#architecture'}>Explore architecture <ArrowUpRight size={15}/></a>}
                     {project.website && <a href={project.website} target="_blank" rel="noreferrer">Live site <ArrowUpRight size={15}/></a>}
                     {project.repos.map(([label, repo]) => <a key={repo} href={sourceUrl(repo)} target="_blank" rel="noreferrer">
                         <Github size={15}/>{label}

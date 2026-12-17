@@ -1,15 +1,19 @@
 .demo-switch {
-    display:flex; padding:4px; align-items:center; gap:4px; background:#edeff4; border-radius:40px;
+    display:flex; padding:4px; align-items:center; gap:4px; background:var(--tint); border-radius:40px;
 }
 .demo-switch button {
     color:var(--muted); font-size:14px; padding:9px 16px; border-radius:32px; font-weight:500;
 }
 .demo-switch [aria-pressed=true] {
-    background:white; color:var(--ink); box-shadow:0 1px 5px #192c5921;
+    background:var(--surface); color:var(--ink); box-shadow:0 1px 5px #192c5921;
 }
 .demo-stage {
+    color:var(--ink);
     padding:clamp(28px,4.8vw,74px); border-radius:22px; overflow:hidden;
     background:linear-gradient(120deg,#ecf1fc,#c8d8ff 68%,#b7bdf7);
+}
+[data-theme=dark] .demo-stage[data-demo] {
+    background:radial-gradient(ellipse at 24% 0%,#2e427e,transparent 72%),linear-gradient(145deg,#1c2841,#222345);
 }
 .remote-demo,.registration-demo {
     display:grid; grid-template-columns:1.8fr 1fr; gap:5%; align-items:center; max-width:1000px; margin:auto;

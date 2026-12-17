@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Github, Link as LinkIcon } 
 import { projectPath, projects, sourceUrl } from '../data/portfolio.js';
 import { IDENTITY } from '../motionlab/data.js';
 import { tours } from '../data/tours.js';
+import Architecture from '../components/Architecture.jsx';
 
 function ShareProject({project}) {
     const [state, setState] = useState('');
@@ -64,6 +65,7 @@ export default function ProjectPage({project}) {
             </div>
         </header>
         {tour && <Walkthrough project={project} tour={tour}/>}
+        <Architecture project={project}/>
         <div className="project-body">
             <aside>
                 <h2>Built with</h2>

@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "share": "node scripts/renderShareCards.js",
         "lint": "eslint .",
         "preview": "vite preview"
     },

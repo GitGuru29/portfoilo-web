@@ -7,7 +7,7 @@ const surface = 'M-185 -10 L-20 -96 Q0 -106 20 -96 L185 -10 Q204 0 185 10 L20 96
 const rim = 'M-194.5 0 V20 Q-194.5 25 -185 30 L-20 116 Q0 126 20 116 L185 30 Q194.5 25 194.5 20 V0Z';
 const centres = [121, 206, 291, 376];
 
-function Materials() {
+function Materials({ mark: Mark }) {
     const finishes = {
         blue: ['#76acff', '#396efa', '#164bf4', '#1236d9'],
         white: ['#cbd5e6', '#fdfefe', '#f5f8fd', '#dce3f3'],
@@ -36,7 +36,8 @@ function Materials() {
         </pattern>
         <clipPath id="topFace"><path d={surface}/></clipPath>
         <filter id="soft" x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="10"/></filter>
-        <path id="codeSign" d="M-39 -31 L-76 0 L-39 31 M16 -49 L-16 49 M39 -31 L76 0 L39 31"/>
+        {Mark ? <g id="codeSign"><Mark x="-86" y="-86" size={172} stroke="inherit" strokeWidth={2.3}/></g>
+            : <path id="codeSign" d="M-39 -31 L-76 0 L-39 31 M16 -49 L-16 49 M39 -31 L76 0 L39 31"/>}
         <g id="fastener">
             <circle r="5.2" fill="#8794ae" stroke="#fff" strokeWidth="1.4"/>
             <circle r="4" fill="url(#white)"/><path d="M-2 0H2M0 -2V2" stroke="#828ba3" strokeWidth="1.1"/>
@@ -119,11 +120,11 @@ function Plate({index}) {
     </>;
 }
 
-export default function EngineeringStack({onExplore}) {
+export default function EngineeringStack({onExplore, mark}) {
     const [active, setActive] = useState(null);
     return <div className="stack-art" onMouseLeave={() => setActive(null)}>
-        <svg viewBox="0 0 590 540" aria-hidden="true">
-            <Materials/>
+        <svg viewBox={onExplore ? '0 0 590 540' : '0 0 470 540'} aria-hidden="true">
+            <Materials mark={mark}/>
             <g transform="translate(235 0)">
                 <ellipse cy="450" rx="230" ry="89" fill="url(#cast)" opacity=".6"/>
                 <path d={surface} transform="translate(0 433) scale(.88 .85)" fill="#344772" opacity=".17" filter="url(#soft)"/>
@@ -131,17 +132,17 @@ export default function EngineeringStack({onExplore}) {
                 {centres.map((y,i) => <g key={i} transform={`translate(0 ${y})`}>
                     <g className="stack-plate" style={{ '--rise': (i - 1.5) * 22 + 'px',
                         transform: active === null ? '' : `translateY(${i < active ? -14 : i === active ? 0 : 14}px)` }}
-                        onMouseEnter={() => setActive(i)} onClick={() => onExplore(i)}>
+                        onMouseEnter={() => setActive(i)} onClick={() => onExplore?.(i)}>
                         <Plate index={i}/>
                     </g>
                 </g>).reverse()}
             </g>
-            {centres.map((y,i) => <g key={i} className="callout" data-active={active===i}>
+            {onExplore && centres.map((y,i) => <g key={i} className="callout" data-active={active===i}>
                 <path d={`M402 ${y+22}h35l22 -22h13`} fill="none" stroke="currentColor" strokeWidth="1.2"/>
                 <circle cx="402" cy={y+22} r="4" fill="currentColor" stroke="white" strokeWidth="1.6"/>
             </g>)}
         </svg>
-        {disciplines.map(({label},i) => <button key={label} type="button" style={{top: centres[i]/540*100+'%'}}
+        {onExplore && disciplines.map(({label},i) => <button key={label} type="button" style={{top: centres[i]/540*100+'%'}}
             data-active={active===i} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}
             onBlur={() => setActive(null)} onClick={() => onExplore(i)} aria-label={'Explore ' + label + ' work'}>{label}</button>)}
     </div>;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Github, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, Github, Menu, Moon, Sun, X } from 'lucide-react';
 import MaintenanceControlModal from '../motionlab/MaintenanceControlModal';
 import { IDENTITY as me } from '../motionlab/data';
 import { projects } from '../data/portfolio';
@@ -8,6 +8,35 @@ import Services from '../components/Services';
 import EngineeringStack from '../components/EngineeringStack';
 import ProjectDemos from '../components/ProjectDemos';
 import { EngineeringNotes, ProjectLink, ProjectOverlays, SelectedWork } from '../components/ProjectShowcase';
+
+function ThemeSwitch() {
+    const [theme, setTheme] = useState(() => document.documentElement.dataset.theme);
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const label = 'Switch to ' + next + ' mode';
+
+    useEffect(() => {
+        const system = window.matchMedia('(prefers-color-scheme: dark)');
+        const sync = () => {
+            let saved;
+            try { saved = localStorage.getItem('siluna-theme'); } catch { return; }
+            setTheme(saved === 'dark' || saved === 'light' ? saved : system.matches ? 'dark' : 'light');
+        };
+        system.addEventListener('change', sync);
+        window.addEventListener('storage', sync);
+        return () => {
+            system.removeEventListener('change', sync);
+            window.removeEventListener('storage', sync);
+        };
+    }, []);
+    useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+    function toggle() {
+        setTheme(next);
+        try { localStorage.setItem('siluna-theme', next); } catch { /* Session only. */ }
+    }
+    return <button className="theme-switch" type="button" aria-label={label} title={label} onClick={toggle}>
+        {next === 'dark' ? <Moon size={19}/> : <Sun size={20}/>}
+    </button>;
+}
 
 function Navigation() {
     const [open, setOpen] = useState(false);
@@ -24,6 +53,7 @@ function Navigation() {
             </div>
             <div className="nav-actions">
                 <a className="github" href={me.github} aria-label="GitHub profile"><Github size={20}/></a>
+                <ThemeSwitch/>
                 <a className="btn dark" href="#contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight/></a>
             </div>
         </div>

@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Set the palette before the first paint, including on static project pages.
+      let theme
+      try { theme = localStorage.getItem('siluna-theme') } catch {}
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+        ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    </script>
     <meta name="google-site-verification" content="6hOe3WRU21mZ1ZMXfsqtcWveP-9njLz26jeVXzEckgo" />
 
     <link rel="preload" as="image" href="/work/avatar.webp" />
@@ -29,15 +36,20 @@
     <meta property="og:url" content="https://silunadangalla.vercel.app/" />
     <meta property="og:title" content="Siluna Dangalla — Full-stack Engineer" />
     <meta property="og:description" content="Siluna Nusal Dangalla is a full-stack engineer in Colombo, Sri Lanka. Explore web and mobile apps, backend APIs, local AI tools, and ArchTitan OS." />
-    <meta property="og:image" content="https://silunadangalla.vercel.app/assets/cinematic-shadows-portrait.png" />
-    <meta property="og:site_name" content="Siluna Nusal" />
+    <meta property="og:image" content="https://silunadangalla.vercel.app/share/home.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Siluna Dangalla — Full-stack engineer" />
+    <meta property="og:site_name" content="Siluna Dangalla" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Siluna Dangalla — Full-stack Engineer" />
     <meta name="twitter:description" content="Web, mobile, backend, AI and Linux projects by Siluna Nusal Dangalla." />
-    <meta name="twitter:image" content="https://silunadangalla.vercel.app/assets/cinematic-shadows-portrait.png" />
+    <meta name="twitter:image" content="https://silunadangalla.vercel.app/share/home.jpg" />
+    <meta name="twitter:image:alt" content="Siluna Dangalla — Full-stack engineer" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">

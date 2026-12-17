@@ -58,13 +58,15 @@ export default function Services({ active, setActive }) {
                 )}
             </div>
             <div id="service-detail" aria-live="polite">
-                <h3>{service.title}</h3>
-                <p>{service.offer}</p>
-                <ProjectLink project={project} className="proof-link">
-                    <strong>{project.title} <ArrowUpRight size={18}/></strong>
-                    <span>{service.example}</span>
-                </ProjectLink>
-                <a className="btn primary" href={'mailto:' + IDENTITY.email + '?subject=' + subject + '&body=' + body}>Discuss your project <ArrowUpRight/></a>
+                <div key={service.project}>
+                    <h3>{service.title}</h3>
+                    <p>{service.offer}</p>
+                    <ProjectLink project={project} className="proof-link">
+                        <strong>{project.title} <ArrowUpRight size={18}/></strong>
+                        <span>{service.example}</span>
+                    </ProjectLink>
+                    <a className="btn primary" href={'mailto:' + IDENTITY.email + '?subject=' + subject + '&body=' + body}>Discuss your project <ArrowUpRight/></a>
+                </div>
             </div>
         </div>
     </section>;
