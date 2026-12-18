@@ -103,7 +103,11 @@ function Contact({ project, topic, setTopic }) {
                 <a href={me.linkedin}>LinkedIn <ArrowUpRight/></a>
                 <a href={me.github}>GitHub <ArrowUpRight/></a>
                 <a href={me.cv} download>Download résumé <ArrowDown/></a>
-                <a href="#top" aria-label="Back to top"><ArrowUp/></a>
+                <a href="#top">Back to top <ArrowUp/></a>
+            </div>
+            <div className="footer-meta">
+                <span>© {new Date().getFullYear()} Siluna Dangalla. All rights reserved.</span>
+                <span>Colombo, Sri Lanka</span>
             </div>
         </div>
     </footer>;

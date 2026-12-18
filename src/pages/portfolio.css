@@ -201,6 +201,10 @@ body::after { display: none; }
 .email-row span { position:absolute; top:110%; font-size:14px; color:#afc6ff; }
 .footer-links { margin-top:86px; padding-top:24px; border-top:1px solid #ffffff26; font-size:14px; }
 .footer-links a:last-child { margin-left:auto; }
+.footer-meta {
+    display:flex; justify-content:space-between; gap:16px; padding-top:18px;
+    color:#aeb6c7; font-size:12px;
+}
 
 /* Archive and case studies */
 html:has(.project-dialog[open]) { overflow:hidden; scrollbar-gutter:stable; }
@@ -285,6 +289,7 @@ html:has(.project-dialog[open]) { overflow:hidden; scrollbar-gutter:stable; }
     .portfolio footer { padding:52px 0 24px; }
     .footer-links { font-size:13px; gap:16px; }
     .portfolio .footer-links a { gap:3px; }
+    .footer-meta { font-size:11px; }
     .email-row { gap:10px; }
     .filters button { font-size:13px; padding:6px 10px; }
     .screens { flex-direction:column; }
