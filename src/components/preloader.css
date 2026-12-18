@@ -1,0 +1,89 @@
+/* Local Noto Sans subsets contain just the characters used by the greetings. */
+@font-face {
+    font-family: 'Welcome Sinhala';
+    src: url('/fonts/welcome/sinhala.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Welcome Tamil';
+    src: url('/fonts/welcome/tamil.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+
+.welcome {
+    --curtain: #0c0f16;
+    --accent: #507bff;
+    --lift: var(--reveal-duration) cubic-bezier(.76, 0, .24, 1) var(--reveal-at) forwards;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse 55% 48% at center, #141a28, var(--curtain));
+    color: #fafbff;
+    user-select: none;
+    animation: welcome-lift var(--lift);
+}
+
+/* The curved edge flattens as the curtain clears the top of the viewport. */
+.welcome::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    width: 100%;
+    height: 12vh;
+    background: var(--curtain);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    transform-origin: top;
+    animation: welcome-flatten var(--lift);
+}
+
+.welcome-words {
+    display: grid;
+    place-items: center;
+    font: 500 clamp(40px, 5.2vw, 84px)/1.2 Inter, sans-serif;
+    letter-spacing: -.055em;
+    animation: welcome-fade .3s ease-in var(--reveal-at) forwards;
+}
+.welcome-words > span {
+    grid-area: 1/1;
+    position: relative;
+    white-space: nowrap;
+    opacity: 0;
+    animation-name: welcome-word;
+}
+.welcome-words [lang=si] { font-family: 'Welcome Sinhala', sans-serif; }
+.welcome-words [lang=ta] { font-family: 'Welcome Tamil', sans-serif; }
+.welcome-words :is([lang=si], [lang=ta]) { font-size: .85em; letter-spacing: normal; }
+.welcome-words > span::after {
+    content: '';
+    position: absolute;
+    bottom: .23em;
+    right: -.27em;
+    width: .17em;
+    height: .17em;
+    border-radius: 50%;
+    background: var(--accent);
+}
+.welcome-words [lang=en]::after {
+    right: -.02em;
+    bottom: .15em;
+    animation: welcome-dot .2s cubic-bezier(.2,.8,.35,1.45) .71s backwards;
+}
+.welcome-ink { display: block; width: 3.9em; }
+.welcome-ink path {
+    stroke-dasharray: 1;
+    animation: welcome-write .78s cubic-bezier(.35,.02,.58,1) both;
+}
+@keyframes welcome-word { from, to { opacity: 1; } }
+@keyframes welcome-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes welcome-dot { from { transform: scale(0); } }
+@keyframes welcome-fade { to { opacity: 0; transform: translateY(-.55em); } }
+@keyframes welcome-lift { to { transform: translateY(-101%); } }
+@keyframes welcome-flatten { to { transform: scaleY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome { display: none; }
+}

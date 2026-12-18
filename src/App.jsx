@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { HashRouter, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
+import Preloader from './components/Preloader';
 import Home from './pages/Home';
 // import { MaintenanceBanner } from './motionlab/primitives';
 import { legacyProjectIds, projectPath, projects } from './data/portfolio';
@@ -31,6 +32,7 @@ export default function App() {
         <HashRouter>
             <MotionConfig reducedMotion="user">
                 {/* <MaintenanceBanner /> */}
+                <Preloader/>
                 <Portfolio />
             </MotionConfig>
         </HashRouter>

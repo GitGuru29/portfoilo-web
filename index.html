@@ -9,7 +9,15 @@
       try { theme = localStorage.getItem('siluna-theme') } catch {}
       document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
         ? theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+
+      // Paint the welcome background before the app arrives on fresh homepage visits.
+      if (location.pathname === '/' && !location.hash && !new URLSearchParams(location.search).has('admin')
+        && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward'
+        && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.documentElement.dataset.welcome = ''
+      }
     </script>
+    <style>html[data-welcome] { background: #0c0f16; }</style>
     <meta name="google-site-verification" content="6hOe3WRU21mZ1ZMXfsqtcWveP-9njLz26jeVXzEckgo" />
 
     <link rel="preload" as="image" href="/work/preview/avatar.webp" />
