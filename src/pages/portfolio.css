@@ -199,6 +199,22 @@ body::after { display: none; }
 .email-row button,.dismiss { border:1px solid #ffffff45; padding:10px; border-radius:50%; }
 .email-row button svg { width:18px; height:18px; }
 .email-row span { position:absolute; top:110%; font-size:14px; color:#afc6ff; }
+.whatsapp-slot { height:46px; margin-top:30px; }
+.portfolio .whatsapp-chat {
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    height:46px; padding:0 18px; border:1px solid #ffffff45; border-radius:50px;
+    color:white; font-size:15px; font-weight:500;
+}
+.whatsapp-chat svg { color:#4ade8a; }
+.portfolio .whatsapp-chat:hover { color:white; border-color:#4ade8a; background:#ffffff0d; }
+.portfolio .whatsapp-chat[data-floating=true] {
+    position:fixed; z-index:4; right:max(16px,env(safe-area-inset-right)); bottom:max(16px,env(safe-area-inset-bottom));
+    width:48px; height:48px; padding:0; background:#087a45; border-color:#ffffff40;
+    box-shadow:0 3px 12px #081d2733;
+}
+.whatsapp-chat[data-floating=true] svg { color:white; }
+.whatsapp-chat[data-floating=true] span { display:none; }
+.portfolio .whatsapp-chat[data-floating=true]:hover { background:#056438; }
 .footer-links { margin-top:86px; padding-top:24px; border-top:1px solid #ffffff26; font-size:14px; }
 .footer-links a:last-child { margin-left:auto; }
 .footer-meta {

@@ -11,6 +11,7 @@ export const IDENTITY = {
     desk: 'COLOMBO · WORLDWIDE',
     location: 'Colombo, Sri Lanka · UTC+05:30 · On-site · Hybrid · Remote',
     email: 'sdangalla44@gmail.com',
+    whatsapp: 'https://wa.me/94740478458',
     github: 'https://github.com/GitGuru29',
     linkedin: 'https://www.linkedin.com/in/siluna-dangalla-0744a02b1/',
     x: 'https://x.com/siluna36074',

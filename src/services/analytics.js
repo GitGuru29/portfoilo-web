@@ -43,6 +43,7 @@ export function startAnalytics() {
         const project = link.closest('[data-project]')?.dataset.project;
         if (link.pathname === IDENTITY.cv) engagement(link.hasAttribute('download') ? 'Resume download clicked' : 'Resume opened');
         else if (link.protocol === 'mailto:') engagement('Email clicked');
+        else if (link.href === IDENTITY.whatsapp) engagement('WhatsApp clicked');
         else if (link.hash === '#contact') engagement('Contact clicked');
         else if (link.origin === location.origin && projectAt(link.pathname)) engagement('Project opened', projectAt(link.pathname));
         else if (link.hostname === 'github.com') engagement('GitHub clicked', project);

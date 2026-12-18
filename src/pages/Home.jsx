@@ -7,6 +7,7 @@ import ProjectPage from './ProjectPage';
 import Services from '../components/Services';
 import FAQ from '../components/FAQ';
 import InquiryForm, { feedback } from '../components/InquiryForm';
+import WhatsAppChat from '../components/WhatsAppChat';
 import { Recommendations } from '../components/Evidence';
 import { engagement } from '../services/analytics';
 import EngineeringStack from '../components/EngineeringStack';
@@ -95,6 +96,7 @@ function Contact({ project, topic, setTopic }) {
                         <button onClick={copyEmail} aria-label="Copy email address">{status === 'Copied' ? <Check/> : <Copy/>}</button>
                         <span role="status">{status}</span>
                     </div>
+                    <WhatsAppChat/>
                 </div>
                 <InquiryForm project={project} topic={topic} setTopic={setTopic}/>
             </div>
