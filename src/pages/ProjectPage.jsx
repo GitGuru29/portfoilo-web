@@ -67,6 +67,10 @@ export default function ProjectPage({project}) {
                 </a>)}
             </div>
         </header>
+        {project.outcome && <div className="project-outcome">
+            <span className="micro">What this enables</span>
+            <p>{project.outcome}</p>
+        </div>}
         {tour && <Walkthrough project={project} tour={tour}/>}
         <ProjectEvidence project={project}/>
         <Architecture project={project}/>

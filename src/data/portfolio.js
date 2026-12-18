@@ -148,6 +148,24 @@ const archiveDetails = {
         sections: [['Two ways to control playback', 'I experimented with a proximity sensor for simple near-or-far input and CameraX for gestures. Both paths feed media controls through Android’s MediaSession interface.']],
     },
 };
+// Describe verified product capabilities. These are not user-count or revenue claims.
+const projectOutcomes = {
+    archtitan: 'A failed package update can be rolled back to its pre-update snapshot from GRUB.',
+    aerolang: 'Visitors can explore the language in a browser before installing the Android build toolchain.',
+    aerodrop: 'Transfer files from Android to Mac over local Wi-Fi without a cloud upload. Android-to-Mac is the tested direction.',
+    coreai: 'Chat and review code on a Mac using models hosted on Linux, including offline after model setup.',
+    titanshare: 'Pair an Android phone with a nearby Linux computer to control it, adjust volume and send files.',
+    registration: 'Parents can submit a registration while the teacher roster stays restricted to authorized accounts.',
+    repopulse: 'Reviewers see repository health findings in a pull request without leaving GitHub.',
+    belidi: 'The storefront can show catalog updates without rebuilding the mobile app.',
+    aegislayer: 'Device settings can adapt to learned usage patterns on the phone, including offline.',
+    'market-regime-intelligence': 'Compare strategy tests across historical trend, range and shock conditions.',
+    autogpuswitcher: 'The launcher gets an updated list of GPU candidate apps when packages change, without a permanent detection service.',
+    neonmonitor: 'Inspect Linux CPU, memory and process information in a terminal interface.',
+    gamemodex: 'Adjust game performance settings through an overlay while the game stays open.',
+    lankasmartmart: 'On-device text recognition can help fill card fields from an image in the shopping app.',
+    'gesture-interaction-system': 'An experimental app maps proximity and camera gestures to media controls.',
+};
 // Earlier versions linked to separate entries for the same product.
 export const legacyProjectIds = new Map([['bybridge', 'titanshare'], ['titanshare-android', 'titanshare']]);
 export const selectedWork = featured;
@@ -158,5 +176,5 @@ export const projects = [
         const status = p.status[0] + p.status.slice(1).toLowerCase();
         return { ...p, status, ...details, repos: repo ? [['Source code', repo]] : [] };
     }),
-];
+].map(project => ({ ...project, outcome: projectOutcomes[project.id] }));
 export const sourceUrl = repo => IDENTITY.github + '/' + repo;

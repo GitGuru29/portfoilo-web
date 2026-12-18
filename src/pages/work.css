@@ -104,6 +104,12 @@
 .project-intro h1 { font-size:clamp(44px,7vw,100px); letter-spacing:-.07em; margin:.25em 0 .28em -.045em; line-height:1.03; overflow-wrap:anywhere; }
 .project-intro p { font-size:clamp(20px,2.1vw,30px); max-width:33em; line-height:1.38; letter-spacing:-.04em; }
 .project-page .case-links { margin-bottom:0; }
+.project-outcome {
+    max-width:820px; padding:18px 22px; margin:0 0 clamp(30px,4vw,48px);
+    border-left:3px solid var(--blue); border-radius:0 12px 12px 0; background:var(--glow);
+}
+.project-outcome .micro { color:var(--blue); }
+.project-outcome p { margin:6px 0 0; color:var(--ink); font-size:clamp(16px,1.3vw,19px); }
 .walkthrough { scroll-margin-top: calc(var(--nav) + var(--ml-banner-h, 0px) + 20px); margin:0 0 45px; }
 .walkthrough video { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:20px; background:#101425; }
 .walkthrough figcaption { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-top:16px; font-size:14px; color:var(--muted); }
