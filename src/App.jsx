@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { HashRouter, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import Home from './pages/Home';
-import { MaintenanceBanner } from './motionlab/primitives';
+// import { MaintenanceBanner } from './motionlab/primitives';
 import { legacyProjectIds, projectPath, projects } from './data/portfolio';
 
 function Portfolio() {
@@ -30,7 +30,7 @@ export default function App() {
     return (
         <HashRouter>
             <MotionConfig reducedMotion="user">
-                <MaintenanceBanner />
+                {/* <MaintenanceBanner /> */}
                 <Portfolio />
             </MotionConfig>
         </HashRouter>

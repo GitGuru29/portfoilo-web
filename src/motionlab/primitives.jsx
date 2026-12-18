@@ -281,7 +281,7 @@ export function Chrome({ activeChapter }) {
 
     return (
         <>
-            <MaintenanceBanner />
+            {/* <MaintenanceBanner /> */}
 
             <div className="ml-progress" aria-hidden="true">
                 <motion.div className="ml-progress__fill" style={{ scaleX }} />
