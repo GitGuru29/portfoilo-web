@@ -75,7 +75,7 @@ export default function InquiryForm({ project, topic, setTopic }) {
             </label>}
             <div className="inquiry-send">
                 <button type="submit" className="btn primary">{sending ? 'Sending…' : 'Send message'} <ArrowRight/></button>
-                <small>Sent to Siluna via EmailJS.</small>
+                <small>Messages go to Siluna via EmailJS. Feedback stays private unless you give permission to publish it.</small>
             </div>
         </fieldset>
         <div role="status" className="inquiry-status">
